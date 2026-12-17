@@ -13,6 +13,7 @@ import {
   EmoticonPicker,
   icon,
   MessageView,
+  RichText,
   StylePicker,
   useStickToBottom,
   XpDialog,
@@ -635,7 +636,9 @@ function Chat({ code, onLogout, onFatal, setDialog }: ChatProps) {
           <div class="msn-history" ref={historyRef} aria-live="polite">
             {all.length === 0 && (
               <div class="msn-sys empty-hint">
-                <span>Nessun messaggio per ora. Rompi il ghiaccio! (Y)</span>
+                <span>
+                  <RichText text="Nessun messaggio per ora. Rompi il ghiaccio! (Y)" />
+                </span>
               </div>
             )}
             {all.map((m, i) => (

@@ -124,6 +124,9 @@ body {
 
 .xp-ctl {
   position: relative;
+  /* I <button> non ereditano la dimensione del testo: senza questa riga
+     i pulsanti restano di 26 px anche quando la finestra si rimpicciolisce. */
+  font-size: inherit;
   width: 1.95em;
   height: 1.95em;
   border: 0.09em solid #fff;
