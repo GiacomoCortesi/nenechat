@@ -154,13 +154,31 @@ function App() {
       : undefined,
   };
 
+  // Accesso: fuori dallo "stage" scalato, con misure normali da schermo.
+  // Sul telefono lo stage scalato renderebbe il testo di 3-4 px: iOS
+  // zoomerebbe sul campo e la tastiera farebbe ricalcolare la scala.
+  if (auth !== 'ok') {
+    return (
+      <div class="boot screen-login">
+        <div class="boot-band top" />
+        <div class="boot-mid boot-center">
+          {auth === 'need-key' ? (
+            <KeyForm title="Accesso proiettore" onSubmit={submitKey} />
+          ) : (
+            <p class="boot-wait">{auth === 'offline' ? 'In attesa della rete…' : 'Avvio in corso…'}</p>
+          )}
+        </div>
+        <div class="boot-band bottom" />
+      </div>
+    );
+  }
+
   return (
     <div
       class={`stage ${layout.portrait ? 'portrait' : 'landscape'} ${layout.rotate ? 'rotated' : ''}`}
       style={stageStyle}
     >
-      {auth === 'ok' ? (
-        phase === 'boot' ? (
+      {phase === 'boot' ? (
           <BootScreen
             onStart={async () => {
               await unlockAudio();
@@ -170,21 +188,8 @@ function App() {
               setPhase('desktop');
             }}
           />
-        ) : (
-          <Desktop portrait={layout.portrait} />
-        )
       ) : (
-        <div class="boot">
-          <div class="boot-band top" />
-          <div class="boot-mid boot-center">
-            {auth === 'need-key' ? (
-              <KeyForm title="Accesso proiettore" onSubmit={submitKey} />
-            ) : (
-              <p class="boot-wait">{auth === 'offline' ? 'In attesa della rete…' : 'Avvio in corso…'}</p>
-            )}
-          </div>
-          <div class="boot-band bottom" />
-        </div>
+        <Desktop portrait={layout.portrait} />
       )}
     </div>
   );
