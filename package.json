@@ -3,9 +3,8 @@
   "version": "1.0.0",
   "description": "Chat da festa in stile anni 2000 su Cloudflare Workers",
   "scripts": {
-    "dev": "node scripts/dev-vars.mjs && vite dev",
+    "dev": "node scripts/dev.mjs",
     "build": "vite build",
-    "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
     "test": "vitest run",
     "test:e2e": "node test/e2e/run.mjs",
@@ -13,7 +12,9 @@
     "locale": "node scripts/local.mjs",
     "deploy": "vite build && wrangler deploy",
     "theme": "node scripts/gen-theme.mjs",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "chiavi": "node scripts/secrets.mjs",
+    "test:all": "npm run typecheck && npm test && npm run build && npm run test:e2e"
   },
   "repository": {
     "type": "git",

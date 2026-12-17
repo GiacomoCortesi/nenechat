@@ -417,6 +417,30 @@ describe('moderazione', () => {
     [adm, s, back].forEach((x) => x.close());
   });
 
+  it("l'elenco utenti dell'admin conta i messaggi di ciascuno", async () => {
+    const a = await TestClient.guest('Anna');
+    const b = await TestClient.guest('Bruno');
+    a.send({ type: 'message', clientId: cid(), text: 'uno', style: {} });
+    b.send({ type: 'message', clientId: cid(), text: 'ciao', style: {} });
+    await sleep(LIMITS.messageIntervalMs + 50);
+    a.send({ type: 'message', clientId: cid(), text: 'due', style: {} });
+    await a.next('message', (m) => m.message.text === 'due');
+    // Un admin che si collega ora ricostruisce i conteggi dal database…
+    const adm = await TestClient.admin();
+    const count = (users: { id: string; messages: number }[], id: string) => users.find((u) => u.id === id)!.messages;
+    expect(count(adm.welcome.users!, a.welcome.me!.id)).toBe(2);
+    expect(count(adm.welcome.users!, b.welcome.me!.id)).toBe(1);
+    // …poi li aggiorna a ogni nuovo messaggio.
+    await sleep(LIMITS.messageIntervalMs + 50);
+    b.send({ type: 'message', clientId: cid(), text: 'tre', style: {} });
+    await adm.next('message');
+    const c = await TestClient.guest('Carla');
+    const users = await adm.next('users', (m) => m.users.some((u) => u.id === c.welcome.me!.id));
+    expect(count(users.users, b.welcome.me!.id)).toBe(2);
+    expect(count(users.users, c.welcome.me!.id)).toBe(0);
+    [a, b, c, adm].forEach((x) => x.close());
+  });
+
   it('pausa: i messaggi sono rifiutati con spiegazione', async () => {
     const adm = await TestClient.admin();
     const g = await TestClient.guest('Paziente');

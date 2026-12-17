@@ -5,6 +5,7 @@ import type { AdminToServer, AdminUser, RoomSettings, ServerToClient } from '../
 import { KeyForm, useAuth } from '../lib/auth';
 import { ChatStore } from '../lib/chat-store';
 import { QrCode } from '../lib/qr';
+import { downloadInvitePng, formatCode, PrintInvite } from '../lib/invite';
 import { RoomSocket, type SocketStatus } from '../lib/socket';
 import { icon, MessageView, XpDialog, XpWindow, type DialogSpec } from '../lib/ui';
 import '../styles/xp.css';
@@ -155,7 +156,7 @@ function Panel() {
 
   return (
     <div class="admin-app">
-      <XpWindow title={`${settings?.partyName ?? 'Nene Chat'} - Pannello organizzatore`} iconName="key" class="admin-window" controls={['min', 'close']}>
+      <XpWindow title={`Organizzatore - ${settings?.partyName ?? 'Nene Chat'}`} iconName="key" class="admin-window" controls={['min', 'close']}>
         <div class="admin-head">
           <span class={`admin-dot ${status}`} />
           <span>{status === 'online' ? 'Connesso' : status === 'connecting' ? 'Connessione…' : 'Disconnesso, riprovo…'}</span>
@@ -326,10 +327,22 @@ function Panel() {
                     <div>
                       <div class="admin-invite-url">{info.joinUrl}</div>
                       <div>
-                        Codice: <b>{info.code}</b>
+                        Codice: <b>{formatCode(info.code)}</b>
                       </div>
                     </div>
                   </div>
+                  <div class="admin-row-buttons">
+                    <button class="xp-button" onClick={() => print()}>
+                      Stampa invito…
+                    </button>
+                    <button
+                      class="xp-button"
+                      onClick={() => void downloadInvitePng({ partyName: settings.partyName, ...info })}
+                    >
+                      Scarica PNG
+                    </button>
+                  </div>
+                  <p class="admin-hint">Per un PDF scegli «Salva come PDF» nella finestra di stampa.</p>
                 </fieldset>
               )}
 
@@ -355,6 +368,7 @@ function Panel() {
           )}
         </div>
       </XpWindow>
+      {info && settings && <PrintInvite partyName={settings.partyName} {...info} />}
       {toast && <div class="xp-balloon admin-toast">{toast}</div>}
       {dialog && (
         <XpDialog

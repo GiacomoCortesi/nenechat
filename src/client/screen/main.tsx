@@ -7,6 +7,7 @@ import { KeyForm, useAuth } from '../lib/auth';
 import { ChatStore } from '../lib/chat-store';
 import { restartAnimation } from '../lib/dom';
 import { QrCode } from '../lib/qr';
+import { formatCode } from '../lib/invite';
 import { RoomSocket, type SocketStatus } from '../lib/socket';
 import { icon, MessageView, XpWindow } from '../lib/ui';
 import '../styles/xp.css';
@@ -458,7 +459,7 @@ function Desktop({ portrait }: { portrait: boolean }) {
               <div class="qr-text">
                 <div class="qr-host">{info.host}</div>
                 <div class="qr-code">
-                  codice <b>{info.code.replace(/(.{4})(?=.)/g, '$1 ')}</b>
+                  codice <b>{formatCode(info.code)}</b>
                 </div>
               </div>
             )}

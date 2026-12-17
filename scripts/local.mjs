@@ -32,9 +32,9 @@ const ip = process.env.NENECHAT_IP || lanAddress();
 const base = `http://${ip}:${port}`;
 const vars = ensureVars({ PUBLIC_URL: base });
 
-const run = (cmd, args) =>
+const run = (cmd, args, env = process.env) =>
   new Promise((resolve, reject) => {
-    const p = spawn(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+    const p = spawn(cmd, args, { stdio: 'inherit', env, shell: process.platform === 'win32' });
     p.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`${cmd} ${args.join(' ')} -> ${code}`))));
   });
 
@@ -58,4 +58,9 @@ console.log(`
 =====================================================
 `);
 
-await run('npx', ['vite', 'preview', '--host', '0.0.0.0', '--port', String(port), '--strictPort']);
+// wrangler dev esegue Worker + Durable Object nello stesso runtime di Cloudflare
+// (workerd). I dati restano in .wrangler/state: sopravvivono a un riavvio del PC.
+await run('npx', ['wrangler', 'dev', '--ip', '0.0.0.0', '--port', String(port)], {
+  ...process.env,
+  WRANGLER_SEND_METRICS: 'false',
+});

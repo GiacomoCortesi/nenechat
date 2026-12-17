@@ -6,6 +6,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const file = join(process.cwd(), '.dev.vars');
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -59,11 +60,8 @@ export function ensureVars(extra = {}) {
   return vars;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const v = ensureVars();
-  const base = 'http://localhost:5173';
-  console.log('\nNene Chat - sviluppo locale');
-  console.log(`  Ospite:     ${base}/?c=${v.ROOM_CODE}`);
-  console.log(`  Proiettore: ${base}/screen#k=${v.SCREEN_KEY}`);
-  console.log(`  Admin:      ${base}/admin#k=${v.ADMIN_KEY}\n`);
+  console.log('Chiavi locali in .dev.vars:');
+  console.log(`  ROOM_CODE=${v.ROOM_CODE}`);
 }

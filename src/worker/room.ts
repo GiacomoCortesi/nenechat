@@ -98,17 +98,50 @@ export class Room extends DurableObject<Env> {
   private clearedBefore = 0;
   private epoch = 1;
   private lastGlobalNudge = 0;
+  /**
+   * Ultimo messaggio di ogni utente, solo in memoria: scriverlo nel database
+   * costerebbe una riga per messaggio. L'oggetto va in ibernazione solo dopo
+   * ~10 s senza attività, molto più del limite di 1,5 s.
+   */
+  private lastMsgAt = new Map<string, number>();
+  /** Messaggi per utente (pannello admin): ricostruito con una sola lettura dopo il risveglio. */
+  private msgCounts: Map<string, number> | null = null;
   private alarmChecked = false;
   private retentionMs: number;
+  /** Consumo dall'avvio di questa istanza (si azzera dopo l'ibernazione): serve al test di carico. */
+  private usage = { since: Date.now(), rowsRead: 0, rowsWritten: 0, wsIn: 0, httpIn: 0 };
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    this.sql = ctx.storage.sql;
+    this.sql = this.metered(ctx.storage.sql);
     this.retentionMs = Number(env.RETENTION_MS) > 0 ? Number(env.RETENTION_MS) : LIMITS.retentionMs;
     this.migrate();
     this.settings = this.loadSettings();
     // Il heartbeat dei client riceve risposta senza svegliare l'oggetto.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+  }
+
+  /** Conta le righe lette/scritte (le stesse metriche su cui Cloudflare misura i limiti). */
+  private metered(sql: SqlStorage): SqlStorage {
+    const usage = this.usage;
+    const exec = sql.exec.bind(sql);
+    return new Proxy(sql, {
+      get(target, prop) {
+        if (prop !== 'exec') {
+          const v = Reflect.get(target, prop, target);
+          return typeof v === 'function' ? v.bind(target) : v;
+        }
+        return (query: string, ...bindings: unknown[]) => {
+          const cursor = exec(query, ...bindings);
+          // I cursori vengono consumati in modo sincrono: a fine turno i contatori sono definitivi.
+          queueMicrotask(() => {
+            usage.rowsRead += cursor.rowsRead;
+            usage.rowsWritten += cursor.rowsWritten;
+          });
+          return cursor;
+        };
+      },
+    });
   }
 
   // ------------------------------------------------------------------ schema
@@ -128,7 +161,8 @@ export class Room extends DurableObject<Env> {
         last_photo_at INTEGER NOT NULL DEFAULT 0
       );
       CREATE TABLE IF NOT EXISTS messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id INTEGER PRIMARY KEY, -- niente AUTOINCREMENT: una riga scritta in meno per messaggio
+                                -- (gli id ripartono solo dopo una cancellazione totale, che cambia l'epoca)
         client_id TEXT,
         user_id TEXT,
         nickname TEXT NOT NULL,
@@ -141,7 +175,9 @@ export class Room extends DurableObject<Env> {
       );
       CREATE UNIQUE INDEX IF NOT EXISTS messages_client ON messages(user_id, client_id)
         WHERE client_id IS NOT NULL;
-      CREATE INDEX IF NOT EXISTS messages_user ON messages(user_id);
+      DROP INDEX IF EXISTS messages_user; -- coperto da messages_client
+      -- Solo i messaggi nascosti (pochi): la riconnessione li trova senza scorrere la storia.
+      CREATE INDEX IF NOT EXISTS messages_hidden ON messages(id) WHERE hidden = 1;
       CREATE TABLE IF NOT EXISTS photos (
         id TEXT PRIMARY KEY,
         user_id TEXT,
@@ -185,6 +221,7 @@ export class Room extends DurableObject<Env> {
   // ---------------------------------------------------------------- HTTP
 
   async fetch(request: Request): Promise<Response> {
+    this.usage.httpIn++;
     const role = request.headers.get(ROLE_HEADER) as Role | null;
     const url = new URL(request.url);
 
@@ -221,6 +258,7 @@ export class Room extends DurableObject<Env> {
   // ------------------------------------------------------------- WebSocket
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    this.usage.wsIn++;
     if (typeof raw !== 'string' || raw.length > 8192) {
       this.send(ws, err('bad_request'));
       return;
@@ -442,7 +480,7 @@ export class Room extends DurableObject<Env> {
     if (this.replayDuplicate(ws, user.id, clientId)) return;
 
     const now = Date.now();
-    const wait = user.last_msg_at + LIMITS.messageIntervalMs - now;
+    const wait = Math.max(user.last_msg_at, this.lastMsgAt.get(user.id) ?? 0) + LIMITS.messageIntervalMs - now;
     if (wait > 0) {
       return void this.send(
         ws,
@@ -459,13 +497,7 @@ export class Room extends DurableObject<Env> {
       );
     }
     const style = sanitizeStyle(msg.style);
-    this.sql.exec(
-      'UPDATE users SET last_msg_at = ?, font = ?, color = ? WHERE id = ?',
-      now,
-      style.font,
-      style.color,
-      user.id,
-    );
+    this.lastMsgAt.set(user.id, now);
     this.insertAndBroadcast({
       clientId,
       userId: user.id,
@@ -549,6 +581,7 @@ export class Room extends DurableObject<Env> {
       photo: p.photoId ? { id: p.photoId, width: p.width ?? 0, height: p.height ?? 0 } : null,
       createdAt: p.now,
     };
+    if (p.userId && p.clientId && this.msgCounts) this.msgCounts.set(p.userId, (this.msgCounts.get(p.userId) ?? 0) + 1);
     void this.ensureAlarm();
     // Gli ospiti non ricevono l'id interno degli altri utenti.
     const pub = JSON.stringify({ type: 'message', message: { ...message, userId: null, clientId: null } });
@@ -673,7 +706,8 @@ export class Room extends DurableObject<Env> {
     this.sql.exec('UPDATE users SET banned = ? WHERE id = ?', banned ? 1 : 0, userId);
     if (banned) {
       const ids = this.sql
-        .exec<{ id: number }>('SELECT id FROM messages WHERE user_id = ? AND hidden = 0', userId)
+        // client_id IS NOT NULL: tutti i messaggi degli ospiti lo hanno e così si usa l'indice.
+        .exec<{ id: number }>('SELECT id FROM messages WHERE user_id = ? AND client_id IS NOT NULL AND hidden = 0', userId)
         .toArray()
         .map((r) => r.id);
       this.hideMessages(ids);
@@ -759,6 +793,8 @@ export class Room extends DurableObject<Env> {
     this.sql.exec('DELETE FROM messages');
     this.sql.exec('DELETE FROM photos');
     this.sql.exec('DELETE FROM users');
+    this.lastMsgAt.clear();
+    this.msgCounts = null;
     this.clearedBefore = 0;
     this.epoch += 1;
     this.saveSetting('cleared_before', 0);
@@ -833,11 +869,10 @@ export class Room extends DurableObject<Env> {
       const a = ws.deserializeAttachment() as Attachment | null;
       if (a?.userId) online.add(a.userId);
     }
+    const counts = this.messageCounts();
     return this.sql
-      .exec<{ id: string; nickname: string; banned: number; created_at: number; n: number }>(
-        `SELECT u.id, u.nickname, u.banned, u.created_at,
-                (SELECT COUNT(*) FROM messages m WHERE m.user_id = u.id) AS n
-         FROM users u ORDER BY u.created_at DESC LIMIT 500`,
+      .exec<{ id: string; nickname: string; banned: number; created_at: number }>(
+        'SELECT id, nickname, banned, created_at FROM users ORDER BY created_at DESC LIMIT 500',
       )
       .toArray()
       .map((r) => ({
@@ -845,9 +880,20 @@ export class Room extends DurableObject<Env> {
         nickname: r.nickname,
         banned: r.banned === 1,
         online: online.has(r.id),
-        messages: r.n,
+        messages: counts.get(r.id) ?? 0,
         createdAt: r.created_at,
       }));
+  }
+
+  private messageCounts(): Map<string, number> {
+    if (!this.msgCounts) {
+      this.msgCounts = new Map();
+      const rows = this.sql.exec<{ user_id: string; n: number }>(
+        'SELECT user_id, COUNT(*) AS n FROM messages WHERE client_id IS NOT NULL GROUP BY user_id',
+      );
+      for (const r of rows) this.msgCounts.set(r.user_id, r.n);
+    }
+    return this.msgCounts;
   }
 
   private onlineCount(exclude?: WebSocket): number {
@@ -874,13 +920,15 @@ export class Room extends DurableObject<Env> {
   private stats() {
     const one = (q: string) => this.sql.exec<{ n: number }>(q).one().n;
     return {
-      messages: one('SELECT COUNT(*) AS n FROM messages'),
+      // MAX(id) legge una riga sola; COUNT(*) leggerebbe tutta la tabella a ogni aggiornamento.
+      messages: one('SELECT COALESCE(MAX(id), 0) AS n FROM messages'),
       photos: one('SELECT COUNT(*) AS n FROM photos'),
       photoBytes: one('SELECT COALESCE(SUM(LENGTH(data)), 0) AS n FROM photos'),
       users: one('SELECT COUNT(*) AS n FROM users'),
       sockets: this.ctx.getWebSockets().length,
       online: this.onlineCount(),
       dbBytes: this.sql.databaseSize,
+      usage: { ...this.usage },
     };
   }
 
