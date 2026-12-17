@@ -32,6 +32,11 @@ body {
   color: var(--xp-text);
   -webkit-font-smoothing: auto;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Safari su iPhone ingrandisce da solo il testo negli schermi stretti
+   ("text autosizing"); funziona solo se disattivato sulla radice. */
+html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -127,8 +132,15 @@ body {
   /* I <button> non ereditano la dimensione del testo: senza questa riga
      i pulsanti restano di 26 px anche quando la finestra si rimpicciolisce. */
   font-size: inherit;
-  width: 1.95em;
-  height: 1.95em;
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  width: 2.13em;
+  height: 2.13em;
   border: 0.09em solid #fff;
   border-radius: 0.27em;
   padding: 0;

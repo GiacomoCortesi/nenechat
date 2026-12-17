@@ -483,16 +483,21 @@ body.no-cursor * {
 }
 
 .qr-text {
+  container-type: inline-size;
+  align-self: stretch;
   margin-top: 1.2rem;
   text-align: center;
   color: #000;
 }
 
 .qr-host {
-  font-size: 2.8rem;
+  /* Il testo si rimpicciolisce per stare sempre nella finestra:
+     --chars è la lunghezza della riga più lunga. */
+  font-size: min(2.8rem, calc(100cqw / (var(--chars, 20) * 0.64)));
+  line-height: 1.2;
   font-weight: bold;
   letter-spacing: 0.01em;
-  word-break: break-all;
+  white-space: nowrap;
 }
 
 .qr-code {
@@ -531,7 +536,7 @@ body.no-cursor * {
 }
 
 .portrait .qr-host {
-  font-size: 2.5rem;
+  font-size: min(2.5rem, calc(100cqw / (var(--chars, 20) * 0.64)));
 }
 
 /* ------------------------------------------------------------- foto */

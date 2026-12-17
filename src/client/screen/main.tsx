@@ -14,6 +14,37 @@ import '../styles/xp.css';
 import '../styles/msn.css';
 import './screen.css';
 
+// ---------------------------------------------------------------- indirizzo
+
+/** Divide un indirizzo lungo in due righe, andando a capo dopo un punto
+ *  (mai a metà parola) e scegliendo il taglio più bilanciato. */
+export function hostLines(host: string): string[] {
+  if (host.length <= 24) return [host];
+  let best: string[] = [host];
+  let bestLen = host.length;
+  for (let i = host.indexOf('.'); i !== -1; i = host.indexOf('.', i + 1)) {
+    const lines = [host.slice(0, i + 1), host.slice(i + 1)];
+    const len = Math.max(lines[0].length, lines[1].length);
+    if (lines[1] && len < bestLen) {
+      best = lines;
+      bestLen = len;
+    }
+  }
+  return best;
+}
+
+function HostLabel({ host }: { host: string }) {
+  const lines = hostLines(host);
+  const longest = Math.max(...lines.map((l) => l.length));
+  return (
+    <div class="qr-host" style={{ '--chars': String(longest) }}>
+      {lines.map((l) => (
+        <div key={l}>{l}</div>
+      ))}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- layout
 
 interface Layout {
@@ -475,7 +506,7 @@ function Desktop({ portrait }: { portrait: boolean }) {
             </div>
             {info && (
               <div class="qr-text">
-                <div class="qr-host">{info.host}</div>
+                <HostLabel host={info.host} />
                 {info.code && (
                   <div class="qr-code">
                     codice <b>{formatCode(info.code)}</b>
