@@ -13,8 +13,9 @@ export interface SocketOptions {
   onFatal?: (code: number) => void;
 }
 
-const HEARTBEAT_MS = 20_000;
-const DEAD_AFTER_MS = 50_000;
+/** Ogni 15 s un ping; se entro 8 s non arriva nulla la connessione è morta. */
+const HEARTBEAT_MS = 15_000;
+const PONG_TIMEOUT_MS = 8_000;
 const FATAL_CODES = new Set([4001, 4002, 4003]);
 
 /**
@@ -26,6 +27,7 @@ export class RoomSocket {
   private attempt = 0;
   private retryTimer: number | undefined;
   private beatTimer: number | undefined;
+  private pongTimer: number | undefined;
   private lastSeen = 0;
   private stopped = false;
   status: SocketStatus = 'connecting';
@@ -34,6 +36,41 @@ export class RoomSocket {
     document.addEventListener('visibilitychange', this.onWake);
     window.addEventListener('online', this.onWake);
     window.addEventListener('pageshow', this.onWake);
+    window.addEventListener('offline', this.onOffline);
+  }
+
+  /** Il sistema segnala la rete assente: inutile aspettare il timeout. */
+  private onOffline = () => {
+    if (this.stopped || !this.ws) return;
+    this.dropAndRetry();
+  };
+
+  private dropAndRetry() {
+    const ws = this.ws;
+    if (ws) {
+      ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+      try {
+        ws.close();
+      } catch {
+        /* ignore */
+      }
+    }
+    this.ws = null;
+    clearInterval(this.beatTimer);
+    clearTimeout(this.pongTimer);
+    this.scheduleRetry();
+  }
+
+  private ping(ws: WebSocket) {
+    try {
+      ws.send(PING);
+    } catch {
+      return;
+    }
+    clearTimeout(this.pongTimer);
+    this.pongTimer = window.setTimeout(() => {
+      if (this.ws === ws) this.dropAndRetry();
+    }, PONG_TIMEOUT_MS);
   }
 
   start(): void {
@@ -45,6 +82,7 @@ export class RoomSocket {
     this.stopped = true;
     clearTimeout(this.retryTimer);
     clearInterval(this.beatTimer);
+    clearTimeout(this.pongTimer);
     this.ws?.close(1000);
     this.ws = null;
   }
@@ -71,15 +109,7 @@ export class RoomSocket {
       this.reconnectNow();
     } else if (ws.readyState === WebSocket.OPEN && stale) {
       // Il socket potrebbe essere morto in background: verifica con un ping.
-      try {
-        ws.send(PING);
-      } catch {
-        this.reconnectNow();
-        return;
-      }
-      window.setTimeout(() => {
-        if (this.ws === ws && Date.now() - this.lastSeen > 4000) this.reconnectNow();
-      }, 4000);
+      this.ping(ws);
     }
   };
 
@@ -108,6 +138,7 @@ export class RoomSocket {
       }
     }
     clearInterval(this.beatTimer);
+    clearTimeout(this.pongTimer);
     this.setStatus('connecting');
     let ws: WebSocket;
     try {
@@ -122,22 +153,13 @@ export class RoomSocket {
       this.attempt = 0;
       this.lastSeen = Date.now();
       this.setStatus('online');
-      this.beatTimer = window.setInterval(() => {
-        if (Date.now() - this.lastSeen > DEAD_AFTER_MS) {
-          this.reconnectNow();
-          return;
-        }
-        try {
-          ws.send(PING);
-        } catch {
-          /* gestito da onclose */
-        }
-      }, HEARTBEAT_MS);
+      this.beatTimer = window.setInterval(() => this.ping(ws), HEARTBEAT_MS);
       this.opts.onOpen();
     };
 
     ws.onmessage = (ev) => {
       this.lastSeen = Date.now();
+      clearTimeout(this.pongTimer);
       if (ev.data === PONG) return;
       let msg: ServerToClient;
       try {
@@ -151,6 +173,7 @@ export class RoomSocket {
     ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       clearInterval(this.beatTimer);
+      clearTimeout(this.pongTimer);
       this.ws = null;
       if (FATAL_CODES.has(ev.code)) {
         this.stopped = true;

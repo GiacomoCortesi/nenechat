@@ -58,8 +58,19 @@ export function useAuth(role: PrivRole): [AuthState, (key: string) => Promise<bo
       }
     };
     void run();
+    // Link con la chiave incollato in una scheda già aperta: cambia solo il frammento.
+    const onHash = () => {
+      const key = new URLSearchParams(location.hash.slice(1)).get('k');
+      if (!key) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      login(role, key)
+        .then((ok) => !cancelled && ok && setState('ok'))
+        .catch(() => {});
+    };
+    addEventListener('hashchange', onHash);
     return () => {
       cancelled = true;
+      removeEventListener('hashchange', onHash);
     };
   }, [role]);
 
