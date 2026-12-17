@@ -145,6 +145,10 @@ si incolla nel terminale, non compare a schermo).
 Dal **pannello organizzatore**: scheda **Impostazioni** → **Nome della
 festa** → **Salva**. Il nome cambia subito su proiettore, telefoni e invito.
 
+Per mettere come sfondo del proiettore un'immagine tua (per esempio la foto
+della collina di Windows XP, non inclusa per motivi di copyright) vedi
+`public/theme/README.md`: basta copiare il file e indicarlo in `theme.json`.
+
 Il nome iniziale (usato anche dopo la cancellazione automatica) è
 `partyName` in `src/shared/config.ts`. Lì trovi anche tutti i limiti (lunghezza
 dei messaggi, intervalli, dimensione delle foto, colori e caratteri consentiti).

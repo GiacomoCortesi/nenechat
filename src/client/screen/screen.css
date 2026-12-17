@@ -221,7 +221,8 @@ body.no-cursor * {
 .desktop {
   position: absolute;
   inset: 0;
-  background: url('/theme/wallpaper.svg') center / cover no-repeat, #3a6ea5;
+  /* --wallpaper arriva da /theme/theme.json se l'organizzatore ha messo la sua immagine. */
+  background: var(--wallpaper, url('/theme/wallpaper.svg')) center / cover no-repeat, #3a6ea5;
   --taskbar: 4.4rem;
   --gap: 2rem;
 }

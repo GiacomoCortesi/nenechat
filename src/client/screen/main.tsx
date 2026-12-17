@@ -24,6 +24,24 @@ interface Layout {
   u: number;
 }
 
+/** Sfondo personalizzato indicato in /theme/theme.json (per esempio una propria copia di una foto). */
+async function loadWallpaper(): Promise<void> {
+  try {
+    const res = await fetch('/theme/theme.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const file = ((await res.json()) as { wallpaper?: unknown }).wallpaper;
+    // Solo nomi di file semplici: niente URL esterni né caratteri che rompano il CSS.
+    if (typeof file !== 'string' || !/^[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp|svg)$/i.test(file)) return;
+    const url = `/theme/${file}`;
+    const img = new Image();
+    img.onload = () => document.documentElement.style.setProperty('--wallpaper', `url("${url}")`);
+    img.src = url; // se il file manca resta il disegno incluso, senza errori a schermo
+  } catch {
+    /* resta lo sfondo incluso */
+  }
+}
+void loadWallpaper();
+
 function readNumber(name: string, stored: string, def: number, min: number, max: number): number {
   const q = new URLSearchParams(location.search).get(name);
   const raw = q ?? localStorage.getItem(stored);

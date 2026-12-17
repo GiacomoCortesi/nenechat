@@ -1,5 +1,7 @@
 {
   "_info": "Sostituisci i suoni indicando un file in questa cartella (es. \"sounds/messaggio.mp3\"). null = suono sintetizzato.",
+  "_wallpaper": "Sfondo del proiettore: nome di un file JPG, PNG, WebP o SVG in questa cartella (es. \"bliss.jpg\"). null = disegno incluso wallpaper.svg.",
+  "wallpaper": null,
   "sounds": {
     "message": null,
     "nudge": null,

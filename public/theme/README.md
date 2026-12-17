@@ -19,11 +19,20 @@ chat è online, ripubblica (`npm run deploy`).
 
 | File            | Formato | Note                                                     |
 | --------------- | ------- | -------------------------------------------------------- |
-| `wallpaper.svg` | SVG     | Riempie lo schermo (`cover`). Va bene anche orizzontale e verticale. |
+| `wallpaper.svg` | SVG     | Disegno originale: collina verde, cielo azzurro e nuvole. Riempie lo schermo (`cover`), sia in orizzontale sia in verticale. |
 
-Per usare una foto: salvala come `wallpaper.jpg` e cambia `wallpaper.svg` in
-`wallpaper.jpg` in `src/client/screen/screen.css`. Usa un'immagine di cui hai
-i diritti, almeno 1920×1080.
+**Usare un'altra immagine** (per esempio la tua copia della celebre foto della
+collina di Windows XP, che non è inclusa perché protetta da copyright):
+
+1. Copia il file in questa cartella con il nome `bliss.jpg` (vanno bene anche
+   `.png` o `.webp`). Questo nome è escluso da git, quindi il file non finisce
+   nel repository.
+2. In `theme.json` scrivi `"wallpaper": "bliss.jpg"`.
+3. `npm run deploy` (o `npm run locale` per il piano B).
+
+Se il file manca o non si apre, il proiettore usa da solo `wallpaper.svg`.
+Usa un'immagine di almeno 1920×1080 di cui hai i diritti. Una volta
+pubblicata, è raggiungibile da chiunque conosca l'indirizzo della chat.
 
 ## Icone (`icons/`)
 

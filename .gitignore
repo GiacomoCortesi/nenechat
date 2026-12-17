@@ -7,3 +7,4 @@ dist/
 test-results/
 playwright-report/
 chiavi-festa.txt
+public/theme/bliss.*
