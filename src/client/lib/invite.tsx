@@ -7,7 +7,7 @@ export function formatCode(code: string): string {
 }
 
 const STEPS = [
-  'Inquadra il codice con la fotocamera del telefono',
+  'Inquadra il QR con la fotocamera del telefono',
   'Scegli un nickname: niente app, niente registrazione',
   'Scrivi! I messaggi compaiono sul maxischermo',
 ];
@@ -25,7 +25,14 @@ export function PrintInvite({ partyName, joinUrl, host, code }: { partyName: str
         ))}
       </ol>
       <div class="pi-alt">
-        Senza fotocamera? Apri <b>{host}</b> e inserisci il codice <b>{formatCode(code)}</b>
+        Senza fotocamera? Apri <b>{host}</b>
+        {code ? (
+          <>
+            {' '}e inserisci il codice <b>{formatCode(code)}</b>
+          </>
+        ) : (
+          ' dal browser del telefono'
+        )}
       </div>
       <div class="pi-note">Messaggi e foto saranno proiettati in pubblico.</div>
     </div>
@@ -101,7 +108,9 @@ export async function invitePng(p: { partyName: string; joinUrl: string; host: s
 
   g.textAlign = 'center';
   g.fillStyle = '#333';
-  const alt = `Senza fotocamera? Apri ${p.host} e inserisci il codice ${formatCode(p.code)}`;
+  const alt = p.code
+    ? `Senza fotocamera? Apri ${p.host} e inserisci il codice ${formatCode(p.code)}`
+    : `Senza fotocamera? Apri ${p.host} dal browser del telefono`;
   g.font = font(fit(g, alt, W - 140, 34));
   g.fillText(alt, W / 2, H - 150);
   g.fillStyle = '#666';

@@ -7,7 +7,7 @@
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
     "test": "vitest run",
-    "test:e2e": "node test/e2e/run.mjs",
+    "test:e2e": "node test/e2e/run.mjs && node test/e2e/no-code.mjs",
     "load-test": "node test/load/simulate.mjs",
     "locale": "node scripts/local.mjs",
     "deploy": "vite build && wrangler deploy",

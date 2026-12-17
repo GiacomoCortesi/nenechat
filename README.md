@@ -109,24 +109,34 @@ https://nenechat.festa-nene.workers.dev
 npm run chiavi -- https://nenechat.festa-nene.workers.dev
 ```
 
-Lo script genera codice stanza, chiave del proiettore e chiave
-dell'organizzatore. Le salva come **secret** su Cloudflare (mai nel codice) e
+Lo script genera la chiave del proiettore e quella dell'organizzatore. Le salva come **secret** su Cloudflare (mai nel codice) e
 scrive i link pronti nel file `chiavi-festa.txt`, che resta solo sul tuo
 computer ed è escluso da git.
 
 Fatto. Apri il link del proiettore e il QR è già pronto.
 
 > **Aggiornare** dopo una modifica: `npm run deploy`. Le chiavi restano quelle.
-> **Nuova festa, nuovo QR**: rilancia `npm run chiavi -- <indirizzo>`. I
-> vecchi link smettono di funzionare.
+> **Nuove chiavi**: rilancia `npm run chiavi -- <indirizzo>`. I vecchi link
+> del proiettore e dell'organizzatore smettono di funzionare.
+
+**Senza computer** (collegando il repository GitHub dal pannello Cloudflare):
+nel Worker apri **Settings → Variables and Secrets → Add**, tipo **Secret**, e
+crea `SCREEN_KEY` e `ADMIN_KEY` inventando due password di almeno 20
+caratteri, solo lettere, numeri e trattini.
 
 ## Le chiavi e i link
 
 | Secret       | A cosa serve                         | Dove finisce                              |
 | ------------ | ------------------------------------ | ----------------------------------------- |
-| `ROOM_CODE`  | Codice stanza: senza non si entra    | Nel QR e nel link degli ospiti            |
 | `SCREEN_KEY` | Apre il proiettore                   | Solo nel link del proiettore              |
 | `ADMIN_KEY`  | Apre il pannello organizzatore       | Solo nel link dell'organizzatore          |
+| `ROOM_CODE`  | **Facoltativo.** Codice stanza: se c'è, senza codice non si entra | Nel QR e nel link degli ospiti |
+
+**Senza `ROOM_CODE`** (scelta predefinita) gli ospiti entrano con il solo
+indirizzo: è più semplice, ma chiunque lo conosca può scrivere. Per attivare il
+codice: `npm run chiavi -- <indirizzo> --codice`, oppure aggiungi a mano il
+secret `ROOM_CODE` (solo lettere maiuscole e numeri, almeno 8). Per toglierlo,
+cancella il secret dal pannello Cloudflare.
 
 Le chiavi viaggiano nel **frammento** dell'indirizzo (`#k=...`), che il
 browser non invia mai al server né lascia nei log. Alla prima apertura la
@@ -159,12 +169,12 @@ Dopo una modifica: `npm run deploy`.
 Pannello organizzatore → **Impostazioni** → riquadro **Invito**:
 
 - **Stampa invito…**: locandina A4 con nome della festa, QR grande, tre
-  istruzioni e il codice da inserire a mano. Per avere un PDF scegli
+  istruzioni e, se lo usi, il codice da inserire a mano. Per avere un PDF scegli
   **Salva come PDF** come stampante.
 - **Scarica PNG**: la stessa locandina come immagine (A4 a 150 dpi), da mandare
   in chat o portare in copisteria.
 
-Il QR contiene solo l'indirizzo e il codice stanza, non le chiavi.
+Il QR contiene solo l'indirizzo (ed eventualmente il codice stanza), non le chiavi.
 
 ## Il proiettore
 
@@ -369,7 +379,7 @@ test/          unità, server, end-to-end, carico
 interno: va bene comunque. Se il QR è lontano o poco illuminato, ingrandisci
 con il tasto **+** sul proiettore.
 
-**«Codice non valido».** Le chiavi sono state rigenerate: inquadra il QR
+**«Codice non valido».** Il codice stanza è cambiato: inquadra il QR
 attuale dal proiettore.
 
 **Il proiettore chiede la chiave.** Il cookie è scaduto (48 ore) o hai

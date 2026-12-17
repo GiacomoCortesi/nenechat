@@ -40,8 +40,9 @@ export function writeVars(vars) {
 export function ensureVars(extra = {}) {
   const vars = readVars();
   let changed = false;
+  // ROOM_CODE è facoltativo: si genera solo con NENECHAT_CODICE=1.
   for (const [k, gen] of [
-    ['ROOM_CODE', roomCode],
+    ...(process.env.NENECHAT_CODICE === '1' ? [['ROOM_CODE', roomCode]] : []),
     ['ADMIN_KEY', key],
     ['SCREEN_KEY', key],
   ]) {
@@ -63,5 +64,5 @@ export function ensureVars(extra = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const v = ensureVars();
   console.log('Chiavi locali in .dev.vars:');
-  console.log(`  ROOM_CODE=${v.ROOM_CODE}`);
+  console.log(v.ROOM_CODE ? `  ROOM_CODE=${v.ROOM_CODE}` : '  (nessun codice stanza)');
 }

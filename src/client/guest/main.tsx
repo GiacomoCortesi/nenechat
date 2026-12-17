@@ -94,7 +94,7 @@ function App() {
     }
     return fromUrl ?? stored ?? null;
   });
-  const [phase, setPhase] = useState<Phase>(() => (load<string>(K.token) && code ? 'chat' : 'login'));
+  const [phase, setPhase] = useState<Phase>(() => (load<string>(K.token) && code !== null ? 'chat' : 'login'));
   const [dialog, setDialog] = useState<(DialogSpec & { then?: (v: string) => void }) | null>(null);
 
   const showError = (title: string, text: string, kind: DialogSpec['kind'] = 'error') =>
@@ -113,7 +113,7 @@ function App() {
           showError={showError}
         />
       )}
-      {phase === 'chat' && code && (
+      {phase === 'chat' && code !== null && (
         <Chat
           code={code}
           onLogout={() => {
@@ -156,7 +156,8 @@ function Login(p: {
 }) {
   const [nick, setNick] = useState(() => load<string>(K.nick) ?? '');
   const [codeInput, setCodeInput] = useState(p.code ?? '');
-  const [askCode, setAskCode] = useState(!p.code);
+  // Il campo compare solo se il server chiede un codice (la festa può anche non averlo).
+  const [askCode, setAskCode] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: Event) => {
@@ -175,11 +176,6 @@ function Login(p: {
       return;
     }
     const code = (askCode ? codeInput : p.code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!code) {
-      setAskCode(true);
-      p.showError('Nene Chat', 'Inserisci il codice della festa che trovi sullo schermo.', 'warning');
-      return;
-    }
     setBusy(true);
     try {
       const res = await fetch('/api/check-code', {
@@ -189,6 +185,10 @@ function Login(p: {
       });
       if (res.status === 403) {
         setAskCode(true);
+        if (!code) {
+          p.showError('Nene Chat', 'Inserisci il codice della festa che trovi sullo schermo.', 'warning');
+          return;
+        }
         p.showError('Codice non valido', 'Il codice della festa non è corretto. Inquadra di nuovo il QR o ricopia il codice dallo schermo.');
         return;
       }

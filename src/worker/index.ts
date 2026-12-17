@@ -42,9 +42,15 @@ async function hasRole(req: Request, env: Env, role: PrivRole): Promise<boolean>
   return safeEqual(c, await cookieValue(env, role));
 }
 
+/** Il codice stanza è facoltativo: senza il secret ROOM_CODE si entra con il solo indirizzo. */
+function codeRequired(env: Env): boolean {
+  return normalizeCode(env.ROOM_CODE ?? '') !== '';
+}
+
 async function codeOk(env: Env, code: string | null): Promise<boolean> {
-  if (!code || !env.ROOM_CODE) return false;
-  return safeEqual(normalizeCode(code), normalizeCode(env.ROOM_CODE));
+  if (!codeRequired(env)) return true;
+  if (!code) return false;
+  return safeEqual(normalizeCode(code), normalizeCode(env.ROOM_CODE!));
 }
 
 /** Blocca richieste con cookie provenienti da altri siti (CSRF / WebSocket hijacking). */
@@ -134,10 +140,10 @@ export default {
           return json({ ok: false }, 401);
         }
         const base = publicBase(req, env);
-        const code = normalizeCode(env.ROOM_CODE);
+        const code = codeRequired(env) ? normalizeCode(env.ROOM_CODE!) : '';
         return json({
           ok: true,
-          joinUrl: `${base}/?c=${code}`,
+          joinUrl: code ? `${base}/?c=${code}` : `${base}/`,
           host: new URL(base).host,
           code,
         });

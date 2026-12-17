@@ -326,9 +326,11 @@ function Panel() {
                     <QrCode text={info.joinUrl} class="admin-qr" />
                     <div>
                       <div class="admin-invite-url">{info.joinUrl}</div>
-                      <div>
-                        Codice: <b>{formatCode(info.code)}</b>
-                      </div>
+                      {info.code && (
+                        <div>
+                          Codice: <b>{formatCode(info.code)}</b>
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div class="admin-row-buttons">

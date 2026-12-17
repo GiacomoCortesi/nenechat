@@ -476,9 +476,11 @@ function Desktop({ portrait }: { portrait: boolean }) {
             {info && (
               <div class="qr-text">
                 <div class="qr-host">{info.host}</div>
-                <div class="qr-code">
-                  codice <b>{formatCode(info.code)}</b>
-                </div>
+                {info.code && (
+                  <div class="qr-code">
+                    codice <b>{formatCode(info.code)}</b>
+                  </div>
+                )}
               </div>
             )}
           </div>

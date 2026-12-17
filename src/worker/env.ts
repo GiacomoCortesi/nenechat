@@ -8,7 +8,8 @@ export interface Env {
   /** Secret: chiave del proiettore. */
   SCREEN_KEY: string;
   /** Secret: codice stanza contenuto nel QR. */
-  ROOM_CODE: string;
+  /** Facoltativo: se manca, gli ospiti entrano senza codice. */
+  ROOM_CODE?: string;
   /** Facoltativo: indirizzo pubblico da mettere nel QR (es. piano B in LAN). */
   PUBLIC_URL?: string;
   /** Solo per i test: sostituisce le 48 ore di conservazione (millisecondi). */
