@@ -500,18 +500,6 @@ body.no-cursor * {
   white-space: nowrap;
 }
 
-.qr-code {
-  margin-top: 0.4rem;
-  font-size: 2.3rem;
-  color: #333;
-}
-
-.qr-code b {
-  font-family: 'Courier New', 'Liberation Mono', monospace;
-  font-size: 1.3em;
-  letter-spacing: 0.12em;
-  color: #000;
-}
 
 .qr-status {
   font-size: 1.4rem;

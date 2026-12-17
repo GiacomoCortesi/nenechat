@@ -120,11 +120,6 @@ body {
   margin-bottom: 0.9em;
 }
 
-.login-code {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .login-notice {
   display: flex;
   gap: 0.6em;

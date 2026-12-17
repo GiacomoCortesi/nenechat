@@ -28,7 +28,6 @@ import './guest.css';
 // ------------------------------------------------------------------ storage
 
 const K = {
-  code: 'nc_code',
   token: 'nc_token',
   nick: 'nc_nick',
   style: 'nc_style',
@@ -43,15 +42,12 @@ interface OutItem {
   createdAt: number;
 }
 
-function readCodeFromUrl(): string | null {
+/** Ripulisce l'indirizzo dai vecchi link con codice stanza (`?c=…`), non più usato. */
+function cleanOldLinks() {
   const url = new URL(location.href);
-  const c = url.searchParams.get('c') ?? (url.hash.startsWith('#c=') ? url.hash.slice(3) : null);
-  if (c) {
-    url.searchParams.delete('c');
-    if (url.hash.startsWith('#c=')) url.hash = '';
-    history.replaceState(null, '', url.pathname + url.search + url.hash);
-  }
-  return c ? c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 32) : null;
+  if (!url.searchParams.has('c')) return;
+  url.searchParams.delete('c');
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
 }
 
 // ------------------------------------------------------------- viewport
@@ -85,17 +81,11 @@ type Phase = 'login' | 'chat' | 'ended' | 'banned';
 
 function App() {
   useVisualViewport();
-  const [code, setCode] = useState<string | null>(() => {
-    const fromUrl = readCodeFromUrl();
-    const stored = load<string>(K.code);
-    if (fromUrl && fromUrl !== stored) {
-      save(K.code, fromUrl);
-      // Nuova festa: il vecchio token non vale più.
-      if (stored) remove(K.token);
-    }
-    return fromUrl ?? stored ?? null;
+  const [phase, setPhase] = useState<Phase>(() => {
+    cleanOldLinks();
+    remove('nc_code');
+    return load<string>(K.token) ? 'chat' : 'login';
   });
-  const [phase, setPhase] = useState<Phase>(() => (load<string>(K.token) && code !== null ? 'chat' : 'login'));
   const [dialog, setDialog] = useState<(DialogSpec & { then?: (v: string) => void }) | null>(null);
 
   const showError = (title: string, text: string, kind: DialogSpec['kind'] = 'error') =>
@@ -105,18 +95,12 @@ function App() {
     <div class="guest-app">
       {phase === 'login' && (
         <Login
-          code={code}
-          onCode={(c) => {
-            save(K.code, c);
-            setCode(c);
-          }}
           onDone={() => setPhase('chat')}
           showError={showError}
         />
       )}
-      {phase === 'chat' && code !== null && (
+      {phase === 'chat' && (
         <Chat
-          code={code}
           onLogout={() => {
             remove(K.token);
             remove(K.outbox);
@@ -150,20 +134,13 @@ function App() {
 // ----------------------------------------------------------------- login
 
 function Login(p: {
-  code: string | null;
-  onCode: (c: string) => void;
   onDone: () => void;
   showError: (t: string, m: string, k?: DialogSpec['kind']) => void;
 }) {
   const [nick, setNick] = useState(() => load<string>(K.nick) ?? '');
-  const [codeInput, setCodeInput] = useState(p.code ?? '');
-  // Il campo compare solo se il server chiede un codice (la festa può anche non averlo).
-  const [askCode, setAskCode] = useState(false);
-  const [busy, setBusy] = useState(false);
 
-  const submit = async (e: Event) => {
+  const submit = (e: Event) => {
     e.preventDefault();
-    if (busy) return;
     void unlockAudio();
     const n = checkNickname(nick);
     if (!n.ok) {
@@ -176,35 +153,7 @@ function Login(p: {
       );
       return;
     }
-    const code = (askCode ? codeInput : p.code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    setBusy(true);
-    try {
-      const res = await fetch('/api/check-code', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ code }),
-      });
-      if (res.status === 403) {
-        setAskCode(true);
-        if (!code) {
-          p.showError('Nene Chat', 'Inserisci il codice della festa che trovi sullo schermo.', 'warning');
-          return;
-        }
-        p.showError('Codice non valido', 'Il codice della festa non è corretto. Inquadra di nuovo il QR o ricopia il codice dallo schermo.');
-        return;
-      }
-      if (!res.ok) throw new Error(String(res.status));
-    } catch {
-      p.showError(
-        'Impossibile connettersi',
-        'Impossibile raggiungere il servizio. Controlla la connessione a Internet (Wi-Fi o dati mobili) e riprova.',
-      );
-      return;
-    } finally {
-      setBusy(false);
-    }
     save(K.nick, n.value);
-    p.onCode(code);
     p.onDone();
   };
 
@@ -234,23 +183,6 @@ function Login(p: {
           onInput={(e) => setNick(e.currentTarget.value)}
           autoFocus
         />
-        {askCode && (
-          <>
-            <label class="xp-label" for="code">
-              Codice festa:
-            </label>
-            <input
-              id="code"
-              class="xp-input login-input login-code"
-              value={codeInput}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellcheck={false}
-              placeholder="Lo trovi sullo schermo"
-              onInput={(e) => setCodeInput(e.currentTarget.value)}
-            />
-          </>
-        )}
         <div class="login-notice" role="note">
           <img src={icon('info')} alt="" />
           <span>
@@ -258,8 +190,8 @@ function Login(p: {
             festa. Verranno cancellati al termine.
           </span>
         </div>
-        <button type="submit" class="xp-button default login-submit" disabled={busy}>
-          {busy ? 'Accesso in corso…' : 'Accedi'}
+        <button type="submit" class="xp-button default login-submit" >
+          Accedi
         </button>
       </form>
       <div class="xp-statusbar">
@@ -272,13 +204,12 @@ function Login(p: {
 // ------------------------------------------------------------------ chat
 
 interface ChatProps {
-  code: string;
   onLogout: () => void;
   onFatal: (why: 'ended' | 'banned') => void;
   setDialog: (d: (DialogSpec & { then?: (v: string) => void }) | null) => void;
 }
 
-function Chat({ code, onLogout, onFatal, setDialog }: ChatProps) {
+function Chat({ onLogout, onFatal, setDialog }: ChatProps) {
   const [, rerender] = useReducer((x: number) => x + 1, 0);
   const store = useMemo(() => new ChatStore(LIMITS.guestDomMax), []);
   const [status, setStatus] = useState<{ s: SocketStatus; retry?: number }>({ s: 'connecting' });
@@ -435,7 +366,6 @@ function Chat({ code, onLogout, onFatal, setDialog }: ChatProps) {
     setVolume(35);
     const sock = new RoomSocket({
       role: 'guest',
-      params: { c: code },
       onOpen: () => {
         joinedRef.current = false;
         setJoined(false);
@@ -460,7 +390,7 @@ function Chat({ code, onLogout, onFatal, setDialog }: ChatProps) {
     sockRef.current = sock;
     sock.start();
     return () => sock.stop();
-  }, [code]);
+  }, []);
   const onMessageRef = useRef(onMessage);
   onMessageRef.current = onMessage;
 
@@ -540,7 +470,6 @@ function Chat({ code, onLogout, onFatal, setDialog }: ChatProps) {
           headers: {
             'content-type': 'image/jpeg',
             authorization: `Bearer ${load<string>(K.token) ?? ''}`,
-            'x-room-code': code,
             'x-client-id': clientId,
           },
           body: p.blob,

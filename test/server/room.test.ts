@@ -23,10 +23,9 @@ beforeEach(async () => {
 });
 
 describe('accesso e autorizzazioni', () => {
-  it('rifiuta il WebSocket ospite senza codice o con codice errato', async () => {
-    expect(await wsStatus(`${wsBase()}/ws?role=guest`)).toBe('rejected');
-    expect(await wsStatus(`${wsBase()}/ws?role=guest&c=SBAGLIATO`)).toBe('rejected');
-    expect(await wsStatus(`${wsBase()}/ws?role=guest&c=${keys().ROOM_CODE.toLowerCase()}`)).toBe('open');
+  it('gli ospiti entrano con il solo indirizzo, senza codice', async () => {
+    expect(await wsStatus(`${wsBase()}/ws?role=guest`)).toBe('open');
+    expect(await wsStatus(`${wsBase()}/ws?role=guest&c=VECCHIOLINK`)).toBe('open');
   });
 
   it('rifiuta proiettore e admin senza cookie, con cookie falso o da un altro sito', async () => {
@@ -105,7 +104,7 @@ describe('ingresso', () => {
   });
 
   it('nickname non valido o troppo lungo', async () => {
-    const g = await TestClient.open(`${wsBase()}/ws?role=guest&c=${keys().ROOM_CODE}`);
+    const g = await TestClient.open(`${wsBase()}/ws?role=guest`);
     g.send({ type: 'join', nickname: '   ', lastId: 0 });
     expect((await g.next('error')).code).toBe('bad_request');
     g.send({ type: 'join', nickname: 'x'.repeat(LIMITS.nicknameMaxLength + 1), lastId: 0 });
@@ -126,7 +125,7 @@ describe('ingresso', () => {
   });
 
   it('non accetta messaggi prima del join', async () => {
-    const g = await TestClient.open(`${wsBase()}/ws?role=guest&c=${keys().ROOM_CODE}`);
+    const g = await TestClient.open(`${wsBase()}/ws?role=guest`);
     g.send({ type: 'message', clientId: cid(), text: 'hey', style: {} });
     expect((await g.next('error')).code).toBe('not_joined');
     g.close();
@@ -316,7 +315,7 @@ describe('foto', () => {
     [s, g, g2].forEach((x) => x.close());
   });
 
-  it('rifiuta file che non sono immagini, troppo grandi, senza token o codice', async () => {
+  it('rifiuta file che non sono immagini, troppo grandi o senza token', async () => {
     const g = await TestClient.guest('Imbroglione');
     const t = g.welcome.me!.token;
     expect((await uploadPhoto(t, fake)).data.error!.code).toBe('bad_image');
@@ -324,7 +323,6 @@ describe('foto', () => {
     big.set(jpeg.subarray(0, 4096));
     expect((await uploadPhoto(t, big)).data.error!.code).toBe('too_large');
     expect((await uploadPhoto('token-falso', jpeg)).data.error!.code).toBe('not_joined');
-    expect((await uploadPhoto(t, jpeg, cid(), 'CODICEERRATO')).status).toBe(403);
     g.close();
   });
 
@@ -403,7 +401,7 @@ describe('moderazione', () => {
     const hidden = await s.next('message_hidden');
     expect(hidden.ids).toHaveLength(2);
     // Rientro con lo stesso token: rifiutato.
-    const again = await TestClient.open(`${wsBase()}/ws?role=guest&c=${keys().ROOM_CODE}`);
+    const again = await TestClient.open(`${wsBase()}/ws?role=guest`);
     again.send({ type: 'join', token, lastId: 0 });
     expect((await again.next('error')).code).toBe('banned');
     expect(await again.waitClose()).toBe(4001);
@@ -493,7 +491,7 @@ describe('moderazione', () => {
     expect(await g.waitClose()).toBe(4002);
     const stats = await (await fetch(`${base()}/api/stats`, { headers: { cookie: await cookieFor('admin') } })).json();
     expect(stats).toMatchObject({ messages: 0, photos: 0, users: 0 });
-    const late = await TestClient.open(`${wsBase()}/ws?role=guest&c=${keys().ROOM_CODE}`);
+    const late = await TestClient.open(`${wsBase()}/ws?role=guest`);
     late.send({ type: 'join', nickname: 'Ritardatario', lastId: 0 });
     expect((await late.next('error')).code).toBe('ended');
     expect(await late.waitClose()).toBe(4002);

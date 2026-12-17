@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Festa senza codice stanza (secret ROOM_CODE non impostato):
- * il QR porta all'indirizzo nudo e gli ospiti entrano senza codice.
+ * Nessun codice stanza, nemmeno se su Cloudflare è rimasto un vecchio secret
+ * ROOM_CODE: il QR porta all'indirizzo nudo, gli ospiti non vedono nessun
+ * campo codice e anche i vecchi link con `?c=` funzionano.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadPlaywright } from './helpers.mjs';
 import { startServer } from './server.mjs';
 
-const KEYS = { ADMIN_KEY: 'nocode-admin-key', SCREEN_KEY: 'nocode-screen-key' };
+const KEYS = { ADMIN_KEY: 'nocode-admin-key', SCREEN_KEY: 'nocode-screen-key', ROOM_CODE: 'VECCHIO123' };
 const server = await startServer({ keys: KEYS });
 const { chromium, devices } = await loadPlaywright();
 const browser = await chromium.launch();
@@ -28,7 +29,7 @@ const step = async (name, fn) => {
   }
 };
 
-console.log('Test end-to-end: festa senza codice stanza');
+console.log('Test end-to-end: nessun codice stanza (anche con un vecchio secret ROOM_CODE)');
 try {
   const screen = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
   watch(screen, 'proiettore');
@@ -48,6 +49,7 @@ try {
     watch(phone, 'ospite');
     await phone.goto(joinUrl);
     assert.equal(await phone.locator('#code').count(), 0, 'nessun campo codice');
+    assert.ok(!(await phone.content()).includes('Codice festa'), 'nessun campo codice');
     await phone.fill('#nick', 'Marta');
     await phone.click('.login-submit');
     await phone.fill('.compose-input', 'Si entra senza codice!');
@@ -59,6 +61,18 @@ try {
     // Dopo un ricaricamento resta dentro.
     await phone.reload();
     await phone.waitForSelector('.compose-input');
+  });
+
+  await step('un vecchio link con ?c= funziona e il parametro sparisce', async () => {
+    const phone = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
+    watch(phone, 'vecchio-link');
+    await phone.goto(`${server.base}/?c=QUALSIASI`);
+    assert.ok(!phone.url().includes('c='), phone.url());
+    await phone.fill('#nick', 'Piero');
+    await phone.click('.login-submit');
+    await phone.fill('.compose-input', 'Link vecchio ok');
+    await phone.click('.send-btn');
+    await screen.waitForSelector('.msn-text:has-text("Link vecchio ok")', { timeout: 3000 });
   });
 
   await step('l’invito non parla di codici', async () => {

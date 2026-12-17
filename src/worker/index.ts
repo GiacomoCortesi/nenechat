@@ -1,5 +1,5 @@
 import type { Role } from '../shared/protocol';
-import { hmac, normalizeCode, safeEqual } from './crypto';
+import { hmac, safeEqual } from './crypto';
 import { ROLE_HEADER, type Env } from './env';
 
 export { Room } from './room';
@@ -42,17 +42,6 @@ async function hasRole(req: Request, env: Env, role: PrivRole): Promise<boolean>
   return safeEqual(c, await cookieValue(env, role));
 }
 
-/** Il codice stanza è facoltativo: senza il secret ROOM_CODE si entra con il solo indirizzo. */
-function codeRequired(env: Env): boolean {
-  return normalizeCode(env.ROOM_CODE ?? '') !== '';
-}
-
-async function codeOk(env: Env, code: string | null): Promise<boolean> {
-  if (!codeRequired(env)) return true;
-  if (!code) return false;
-  return safeEqual(normalizeCode(code), normalizeCode(env.ROOM_CODE!));
-}
-
 /** Blocca richieste con cookie provenienti da altri siti (CSRF / WebSocket hijacking). */
 function sameOrigin(req: Request): boolean {
   const origin = req.headers.get('origin');
@@ -90,22 +79,12 @@ export default {
         if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected websocket', { status: 426 });
         if (!sameOrigin(req)) return new Response('Forbidden', { status: 403 });
         const role = url.searchParams.get('role');
-        if (role === 'guest') {
-          if (!(await codeOk(env, url.searchParams.get('c')))) return new Response('Forbidden', { status: 403 });
-          return forward(req, env, '/ws', 'guest');
-        }
+        if (role === 'guest') return forward(req, env, '/ws', 'guest');
         if (role === 'screen' || role === 'admin') {
           if (!(await hasRole(req, env, role))) return new Response('Unauthorized', { status: 401 });
           return forward(req, env, '/ws', role);
         }
         return new Response('Bad request', { status: 400 });
-      }
-
-      // ---------------- Controllo codice stanza (pagina ospite)
-      if (path === '/api/check-code' && req.method === 'POST') {
-        const body = (await req.json().catch(() => ({}))) as { code?: unknown };
-        const ok = typeof body.code === 'string' && body.code.length < 64 && (await codeOk(env, body.code));
-        return json({ ok }, ok ? 200 : 403);
       }
 
       // ---------------- Autenticazione admin / proiettore
@@ -140,13 +119,7 @@ export default {
           return json({ ok: false }, 401);
         }
         const base = publicBase(req, env);
-        const code = codeRequired(env) ? normalizeCode(env.ROOM_CODE!) : '';
-        return json({
-          ok: true,
-          joinUrl: code ? `${base}/?c=${code}` : `${base}/`,
-          host: new URL(base).host,
-          code,
-        });
+        return json({ ok: true, joinUrl: `${base}/`, host: new URL(base).host });
       }
 
       // ---------------- Statistiche (admin)
@@ -158,7 +131,6 @@ export default {
       // ---------------- Foto
       if (path === '/api/photo' && req.method === 'POST') {
         if (!sameOrigin(req)) return json({ ok: false }, 403);
-        if (!(await codeOk(env, req.headers.get('x-room-code')))) return json({ ok: false }, 403);
         return forward(req, env, '/photo', 'guest');
       }
       const photo = path.match(/^\/api\/photo\/([a-z0-9]{16,32})$/);

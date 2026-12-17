@@ -116,7 +116,7 @@ await screenPage.click('.boot-user');
 await screenPage.waitForSelector('.qr-svg');
 const guestPage = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
 guestPage.on('pageerror', (e) => pageErrors.push(`ospite: ${e.message}`));
-await guestPage.goto(`${server.base}/?c=${KEYS.ROOM_CODE}`);
+await guestPage.goto(`${server.base}/`);
 await guestPage.fill('#nick', 'Osservatore');
 await guestPage.click('.login-submit');
 await guestPage.waitForSelector('.compose-input');
@@ -149,7 +149,7 @@ async function guest(i) {
   let lastSend = 0;
   let seq = 0;
   while (Date.now() < end) {
-    const ws = new WebSocket(`${wsBase}/ws?role=guest&c=${KEYS.ROOM_CODE}`);
+    const ws = new WebSocket(`${wsBase}/ws?role=guest`);
     const ok = await new Promise((r) => ((ws.onopen = () => r(true)), (ws.onerror = () => r(false))));
     if (!ok) {
       await sleep(1000);
@@ -189,7 +189,7 @@ async function guest(i) {
         nextPhoto = Infinity;
         const r = await fetch(`${server.base}/api/photo`, {
           method: 'POST',
-          headers: { authorization: `Bearer ${token}`, 'x-room-code': KEYS.ROOM_CODE, 'x-client-id': cid(), 'content-type': 'image/png', origin: server.base },
+          headers: { authorization: `Bearer ${token}`, 'x-client-id': cid(), 'content-type': 'image/png', origin: server.base },
           body: photo,
         });
         if (r.ok) stats.photos++;

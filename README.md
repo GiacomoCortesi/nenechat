@@ -58,7 +58,7 @@ Lo script crea il file `.dev.vars` con chiavi di prova, avvia il server
 ricaricamento automatico, poi stampa tre link:
 
 ```
-Ospite:     http://localhost:5173/?c=ABCD2345
+Ospite:     http://localhost:5173/
 Proiettore: http://localhost:5173/screen#k=...
 Admin:      http://localhost:5173/admin#k=...
 ```
@@ -130,13 +130,11 @@ caratteri, solo lettere, numeri e trattini.
 | ------------ | ------------------------------------ | ----------------------------------------- |
 | `SCREEN_KEY` | Apre il proiettore                   | Solo nel link del proiettore              |
 | `ADMIN_KEY`  | Apre il pannello organizzatore       | Solo nel link dell'organizzatore          |
-| `ROOM_CODE`  | **Facoltativo.** Codice stanza: se c'è, senza codice non si entra | Nel QR e nel link degli ospiti |
 
-**Senza `ROOM_CODE`** (scelta predefinita) gli ospiti entrano con il solo
-indirizzo: è più semplice, ma chiunque lo conosca può scrivere. Per attivare il
-codice: `npm run chiavi -- <indirizzo> --codice`, oppure aggiungi a mano il
-secret `ROOM_CODE` (solo lettere maiuscole e numeri, almeno 8). Per toglierlo,
-cancella il secret dal pannello Cloudflare.
+Non c'è nessun codice stanza: gli ospiti entrano con il solo indirizzo del QR
+e un nickname. Chiunque conosca l'indirizzo può scrivere, ma l'organizzatore
+può nascondere messaggi ed espellere chi disturba. Un vecchio secret
+`ROOM_CODE`, se è rimasto su Cloudflare, viene ignorato (puoi cancellarlo).
 
 Le chiavi viaggiano nel **frammento** dell'indirizzo (`#k=...`), che il
 browser non invia mai al server né lascia nei log. Alla prima apertura la
@@ -169,12 +167,12 @@ Dopo una modifica: `npm run deploy`.
 Pannello organizzatore → **Impostazioni** → riquadro **Invito**:
 
 - **Stampa invito…**: locandina A4 con nome della festa, QR grande, tre
-  istruzioni e, se lo usi, il codice da inserire a mano. Per avere un PDF scegli
+  istruzioni e l'indirizzo da digitare a mano. Per avere un PDF scegli
   **Salva come PDF** come stampante.
 - **Scarica PNG**: la stessa locandina come immagine (A4 a 150 dpi), da mandare
   in chat o portare in copisteria.
 
-Il QR contiene solo l'indirizzo (ed eventualmente il codice stanza), non le chiavi.
+Il QR contiene solo l'indirizzo, non le chiavi.
 
 ## Il proiettore
 
@@ -223,7 +221,7 @@ Lo script compila, avvia il server su tutte le interfacce di rete e stampa:
 ```
 Proiettore (apri su QUESTO PC):  http://localhost:8787/screen#k=...
 Admin (dal tuo telefono):        http://192.168.1.23:8787/admin#k=...
-Ospiti: il QR punta a            http://192.168.1.23:8787/?c=...
+Ospiti: il QR punta a            http://192.168.1.23:8787/
 ```
 
 - Il QR sul proiettore usa già l'indirizzo di rete locale.
@@ -378,9 +376,6 @@ test/          unità, server, end-to-end, carico
 **Il telefono non apre il QR.** Alcune app di scansione aprono un browser
 interno: va bene comunque. Se il QR è lontano o poco illuminato, ingrandisci
 con il tasto **+** sul proiettore.
-
-**«Codice non valido».** Il codice stanza è cambiato: inquadra il QR
-attuale dal proiettore.
 
 **Il proiettore chiede la chiave.** Il cookie è scaduto (48 ore) o hai
 cambiato browser: riapri il link completo da `chiavi-festa.txt`.

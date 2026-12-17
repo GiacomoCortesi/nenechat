@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export const KEYS = {
-  ROOM_CODE: 'E2EROOM77',
   ADMIN_KEY: 'e2e-admin-key',
   SCREEN_KEY: 'e2e-screen-key',
 };
@@ -32,7 +31,7 @@ export async function startServer({ port, dir, keys = KEYS } = {}) {
   const start = Date.now();
   for (;;) {
     try {
-      const r = await fetch(`${base}/api/check-code`, { method: 'POST', body: JSON.stringify({ code: keys.ROOM_CODE ?? '' }) });
+      const r = await fetch(`${base}/api/auth?role=screen`);
       if (r.status === 200) break;
     } catch {
       /* non ancora pronto */

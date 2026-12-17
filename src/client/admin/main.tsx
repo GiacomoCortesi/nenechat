@@ -5,7 +5,7 @@ import type { AdminToServer, AdminUser, RoomSettings, ServerToClient } from '../
 import { KeyForm, useAuth } from '../lib/auth';
 import { ChatStore } from '../lib/chat-store';
 import { QrCode } from '../lib/qr';
-import { downloadInvitePng, formatCode, PrintInvite } from '../lib/invite';
+import { downloadInvitePng, PrintInvite } from '../lib/invite';
 import { RoomSocket, type SocketStatus } from '../lib/socket';
 import { icon, MessageView, XpDialog, XpWindow, type DialogSpec } from '../lib/ui';
 import '../styles/xp.css';
@@ -49,7 +49,7 @@ function Panel() {
   const [dialog, setDialog] = useState<(DialogSpec & { then?: (v: string) => void }) | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
-  const [info, setInfo] = useState<{ joinUrl: string; host: string; code: string } | null>(null);
+  const [info, setInfo] = useState<{ joinUrl: string; host: string } | null>(null);
   const sockRef = useRef<RoomSocket | undefined>(undefined);
   const toastTimer = useRef<number | undefined>(undefined);
 
@@ -326,11 +326,6 @@ function Panel() {
                     <QrCode text={info.joinUrl} class="admin-qr" />
                     <div>
                       <div class="admin-invite-url">{info.joinUrl}</div>
-                      {info.code && (
-                        <div>
-                          Codice: <b>{formatCode(info.code)}</b>
-                        </div>
-                      )}
                     </div>
                   </div>
                   <div class="admin-row-buttons">

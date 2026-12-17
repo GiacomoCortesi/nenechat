@@ -7,7 +7,6 @@ import { KeyForm, useAuth } from '../lib/auth';
 import { ChatStore } from '../lib/chat-store';
 import { restartAnimation } from '../lib/dom';
 import { QrCode } from '../lib/qr';
-import { formatCode } from '../lib/invite';
 import { RoomSocket, type SocketStatus } from '../lib/socket';
 import { icon, MessageView, XpWindow } from '../lib/ui';
 import '../styles/xp.css';
@@ -273,7 +272,6 @@ function BootScreen({ onStart, title }: { onStart?: () => void; title?: string }
 interface ScreenInfo {
   joinUrl: string;
   host: string;
-  code: string;
 }
 
 interface Toast {
@@ -507,11 +505,6 @@ function Desktop({ portrait }: { portrait: boolean }) {
             {info && (
               <div class="qr-text">
                 <HostLabel host={info.host} />
-                {info.code && (
-                  <div class="qr-code">
-                    codice <b>{formatCode(info.code)}</b>
-                  </div>
-                )}
               </div>
             )}
           </div>

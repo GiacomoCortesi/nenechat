@@ -39,7 +39,7 @@ start('npx', ['vite', 'dev', '--port', '5173']);
 const base = 'http://localhost:5173';
 setTimeout(() => {
   console.log('\nNene Chat - sviluppo locale');
-  console.log(`  Ospite:     ${base}/${v.ROOM_CODE ? `?c=${v.ROOM_CODE}` : ''}`);
+  console.log(`  Ospite:     ${base}/`);
   console.log(`  Proiettore: ${base}/screen#k=${v.SCREEN_KEY}`);
   console.log(`  Admin:      ${base}/admin#k=${v.ADMIN_KEY}\n`);
 }, 3000);

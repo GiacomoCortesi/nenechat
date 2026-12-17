@@ -1,11 +1,5 @@
 import { QrCode, qrPath } from './qr';
 
-/** Il codice stanza a gruppi regolari (8 → 4+4, 10 → 5+5), più facile da dettare. */
-export function formatCode(code: string): string {
-  const size = code.length % 4 === 0 ? 4 : code.length % 5 === 0 ? 5 : code.length % 3 === 0 ? 3 : 4;
-  return (code.match(new RegExp(`.{1,${size}}`, 'g')) ?? []).join(' ');
-}
-
 const STEPS = [
   'Inquadra il QR con la fotocamera del telefono',
   'Scegli un nickname: niente app, niente registrazione',
@@ -13,7 +7,7 @@ const STEPS = [
 ];
 
 /** Locandina A4 visibile solo in stampa (Stampa → Salva come PDF). */
-export function PrintInvite({ partyName, joinUrl, host, code }: { partyName: string; joinUrl: string; host: string; code: string }) {
+export function PrintInvite({ partyName, joinUrl, host }: { partyName: string; joinUrl: string; host: string }) {
   return (
     <div class="print-invite" aria-hidden="true">
       <div class="pi-bar">{partyName}</div>
@@ -25,14 +19,7 @@ export function PrintInvite({ partyName, joinUrl, host, code }: { partyName: str
         ))}
       </ol>
       <div class="pi-alt">
-        Senza fotocamera? Apri <b>{host}</b>
-        {code ? (
-          <>
-            {' '}e inserisci il codice <b>{formatCode(code)}</b>
-          </>
-        ) : (
-          ' dal browser del telefono'
-        )}
+        Senza fotocamera? Apri <b>{host}</b> dal browser del telefono
       </div>
       <div class="pi-note">Messaggi e foto saranno proiettati in pubblico.</div>
     </div>
@@ -40,7 +27,7 @@ export function PrintInvite({ partyName, joinUrl, host, code }: { partyName: str
 }
 
 /** La stessa locandina come immagine PNG (A4 a 150 dpi), disegnata su canvas. */
-export async function invitePng(p: { partyName: string; joinUrl: string; host: string; code: string }): Promise<Blob> {
+export async function invitePng(p: { partyName: string; joinUrl: string; host: string }): Promise<Blob> {
   const W = 1240;
   const H = 1754;
   const c = document.createElement('canvas');
@@ -108,9 +95,7 @@ export async function invitePng(p: { partyName: string; joinUrl: string; host: s
 
   g.textAlign = 'center';
   g.fillStyle = '#333';
-  const alt = p.code
-    ? `Senza fotocamera? Apri ${p.host} e inserisci il codice ${formatCode(p.code)}`
-    : `Senza fotocamera? Apri ${p.host} dal browser del telefono`;
+  const alt = `Senza fotocamera? Apri ${p.host} dal browser del telefono`;
   g.font = font(fit(g, alt, W - 140, 34));
   g.fillText(alt, W / 2, H - 150);
   g.fillStyle = '#666';
@@ -138,7 +123,7 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
   g.closePath();
 }
 
-export async function downloadInvitePng(p: { partyName: string; joinUrl: string; host: string; code: string }) {
+export async function downloadInvitePng(p: { partyName: string; joinUrl: string; host: string }) {
   const blob = await invitePng(p);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

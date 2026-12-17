@@ -47,7 +47,7 @@ export class TestClient {
   }
 
   static async guest(nickname?: string, token?: string): Promise<TestClient> {
-    const c = await TestClient.open(`${wsBase()}/ws?role=guest&c=${keys().ROOM_CODE}`);
+    const c = await TestClient.open(`${wsBase()}/ws?role=guest`);
     c.send({ type: 'join', nickname, token, lastId: 0 });
     c._welcome = await c.next('welcome');
     return c;
@@ -142,10 +142,10 @@ export async function resetRoom(): Promise<void> {
   a.close();
 }
 
-export async function uploadPhoto(token: string, body: Uint8Array | Blob, clientId = cid(), code = keys().ROOM_CODE) {
+export async function uploadPhoto(token: string, body: Uint8Array | Blob, clientId = cid()) {
   const r = await fetch(`${base()}/api/photo`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'x-room-code': code, 'x-client-id': clientId, 'content-type': 'image/jpeg' },
+    headers: { authorization: `Bearer ${token}`, 'x-client-id': clientId, 'content-type': 'image/jpeg' },
     body,
   });
   return { status: r.status, data: (await r.json()) as { ok: boolean; messageId?: number; error?: { code: string; retryAfterMs?: number } } };

@@ -52,8 +52,3 @@ export async function safeEqual(a: string, b: string): Promise<boolean> {
   for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
   return diff === 0 && a.length === b.length;
 }
-
-/** Normalizza un codice stanza digitato a mano: maiuscole, niente spazi o trattini. */
-export function normalizeCode(s: string): string {
-  return s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-}

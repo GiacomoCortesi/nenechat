@@ -44,7 +44,7 @@ try {
     await screen.waitForSelector('.qr-svg[aria-label]');
     assert.equal(new URL(screen.url()).hash, '', 'la chiave deve sparire dalla barra degli indirizzi');
     joinUrl = (await screen.getAttribute('.qr-svg', 'aria-label')).replace('Codice QR: ', '');
-    assert.match(joinUrl, new RegExp(`/\\?c=${KEYS.ROOM_CODE}$`));
+    assert.equal(joinUrl, `${server.base}/`);
     const size = await screen.$eval('.msn-history', (el) => parseFloat(getComputedStyle(el).fontSize));
     assert.ok(size >= 28, `testo messaggi ${size}px < 28px`);
   });
@@ -54,7 +54,6 @@ try {
     watch(phone1, 'iphone');
     const t0 = Date.now();
     await phone1.goto(joinUrl);
-    assert.ok(!phone1.url().includes('c='), 'il codice deve sparire dalla barra degli indirizzi');
     await phone1.fill('#nick', 'Luca');
     await phone1.click('.login-submit');
     await phone1.fill('.compose-input', 'Ciao a tutti :)');

@@ -50,7 +50,7 @@ console.log(`
  Admin (dal tuo telefono, stesso Wi-Fi):
    ${base}/admin#k=${vars.ADMIN_KEY}
  Ospiti: il QR sul proiettore punta a
-   ${base}/${vars.ROOM_CODE ? `?c=${vars.ROOM_CODE}` : ''}
+   ${base}/
 -----------------------------------------------------
  Se i telefoni non si collegano: consenti Node.js nel
  firewall (reti private) e verifica che siano sullo

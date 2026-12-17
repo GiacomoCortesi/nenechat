@@ -4,7 +4,7 @@ export type SocketStatus = 'connecting' | 'online' | 'offline';
 
 export interface SocketOptions {
   role: Role;
-  /** Parametri aggiuntivi nella query (es. codice stanza). */
+  /** Parametri aggiuntivi nella query. */
   params?: Record<string, string>;
   onOpen: () => void;
   onMessage: (msg: ServerToClient) => void;

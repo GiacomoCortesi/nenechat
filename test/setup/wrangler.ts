@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import type { TestProject } from 'vitest/node';
 
 export const TEST_KEYS = {
-  ROOM_CODE: 'TESTROOM42',
   ADMIN_KEY: 'test-admin-key-123',
   SCREEN_KEY: 'test-screen-key-456',
   RETENTION_MS: '20000',
@@ -48,13 +47,13 @@ export default async function setup(project: TestProject) {
   const start = Date.now();
   for (;;) {
     try {
-      const r = await fetch(`${base}/api/check-code`, {
+      const r = await fetch(`${base}/api/auth`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ code: TEST_KEYS.ROOM_CODE }),
+        body: JSON.stringify({ role: 'screen', key: TEST_KEYS.SCREEN_KEY }),
       });
       if (r.status === 200) break;
-      if (r.status === 403) throw new Error('Il server non usa le chiavi di test:\n' + log);
+      if (r.status === 401) throw new Error('Il server non usa le chiavi di test:\n' + log);
     } catch (e) {
       if (e instanceof Error && e.message.startsWith('Il server')) throw e;
     }

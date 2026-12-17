@@ -9,13 +9,6 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const file = join(process.cwd(), '.dev.vars');
-const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-export function roomCode(len = 8) {
-  const b = randomBytes(len);
-  return [...b].map((x) => alphabet[x % alphabet.length]).join('');
-}
-
 export function key() {
   return randomBytes(18).toString('base64url');
 }
@@ -40,9 +33,12 @@ export function writeVars(vars) {
 export function ensureVars(extra = {}) {
   const vars = readVars();
   let changed = false;
-  // ROOM_CODE è facoltativo: si genera solo con NENECHAT_CODICE=1.
+  // ROOM_CODE non esiste più: lo togliamo dai vecchi file .dev.vars.
+  if ('ROOM_CODE' in vars) {
+    delete vars.ROOM_CODE;
+    changed = true;
+  }
   for (const [k, gen] of [
-    ...(process.env.NENECHAT_CODICE === '1' ? [['ROOM_CODE', roomCode]] : []),
     ['ADMIN_KEY', key],
     ['SCREEN_KEY', key],
   ]) {
@@ -64,5 +60,5 @@ export function ensureVars(extra = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const v = ensureVars();
   console.log('Chiavi locali in .dev.vars:');
-  console.log(v.ROOM_CODE ? `  ROOM_CODE=${v.ROOM_CODE}` : '  (nessun codice stanza)');
+  console.log(`  ADMIN_KEY e SCREEN_KEY pronte (${Object.keys(v).join(", ")}).`);
 }
