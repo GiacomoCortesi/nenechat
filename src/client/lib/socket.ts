@@ -107,8 +107,15 @@ export class RoomSocket {
     const stale = Date.now() - this.lastSeen > HEARTBEAT_MS + 5000;
     if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
       this.reconnectNow();
-    } else if (ws.readyState === WebSocket.OPEN && stale) {
-      // Il socket potrebbe essere morto in background: verifica con un ping.
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+      // Già in collegamento: niente da fare.
+    } else if (stale) {
+      // Dopo un periodo in background (scheda nascosta, schermo spento) il
+      // sistema ha quasi sempre chiuso la connessione senza avvisare:
+      // meglio ricollegarsi subito che aspettare il timeout del ping. Il
+      // server rimanda i messaggi persi (lastId).
+      this.reconnectNow();
+    } else if (ws.readyState === WebSocket.OPEN) {
       this.ping(ws);
     }
   };
