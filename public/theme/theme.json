@@ -1,0 +1,12 @@
+{
+  "_info": "Sostituisci i suoni indicando un file in questa cartella (es. \"sounds/messaggio.mp3\"). null = suono sintetizzato.",
+  "sounds": {
+    "message": null,
+    "nudge": null,
+    "join": null,
+    "photo": null,
+    "startup": null,
+    "send": null,
+    "error": null
+  }
+}

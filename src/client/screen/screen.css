@@ -1,0 +1,822 @@
+/*
+ * Proiettore. 1rem = 10 px di progetto (1920×1080 o 1080×1920):
+ * il font-size di <html> viene impostato da JavaScript.
+ */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+body.no-cursor,
+body.no-cursor * {
+  cursor: none !important;
+}
+
+.stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  font-size: 1.6rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage.rotated {
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 50%;
+}
+
+/* ----------------------------------------------------------- avvio */
+
+.boot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #5a7edc;
+  color: #fff;
+}
+
+.boot-band {
+  flex: none;
+  height: 12%;
+  background: #00309c;
+  position: relative;
+}
+
+.boot-band.top::after,
+.boot-band.bottom::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.3rem;
+}
+
+.boot-band.top::after {
+  bottom: 0;
+  background: linear-gradient(90deg, #00309c 0%, #a8c4ff 40%, #ffffff 50%, #a8c4ff 60%, #00309c 100%);
+}
+
+.boot-band.bottom::before {
+  top: 0;
+  background: linear-gradient(90deg, #00309c 0%, #f9a64b 35%, #ffd8a8 50%, #f9a64b 65%, #00309c 100%);
+}
+
+.boot-hint {
+  position: absolute;
+  left: 4rem;
+  bottom: 30%;
+  font-size: 1.6rem;
+  opacity: 0.85;
+}
+
+.boot-mid {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: radial-gradient(ellipse at 22% 32%, #91b1f5 0%, #6d8fe6 35%, #5a7edc 70%);
+}
+
+.boot-center {
+  justify-content: center;
+}
+
+.boot-wait {
+  font-size: 2.4rem;
+}
+
+.boot-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-right: 5rem;
+  text-align: right;
+}
+
+.boot-logo {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  font-family: 'Trebuchet MS', Tahoma, sans-serif;
+  font-weight: bold;
+  font-size: 7rem;
+  line-height: 1;
+  text-shadow: 0.2rem 0.3rem 0.4rem rgba(0, 0, 0, 0.3);
+}
+
+.boot-logo img {
+  width: 11rem;
+  height: 11rem;
+  filter: drop-shadow(0.3rem 0.5rem 0.4rem rgba(0, 0, 0, 0.3));
+}
+
+.boot-logo .b1 {
+  color: #fff;
+}
+
+.boot-logo .b2 {
+  color: #ffd27a;
+  margin-left: 1rem;
+}
+
+.boot-left p {
+  margin: 3rem 0 0;
+  font-size: 2.6rem;
+  max-width: 60rem;
+}
+
+.boot-divider {
+  width: 0.2rem;
+  align-self: stretch;
+  margin: 6% 0;
+  background: linear-gradient(180deg, transparent, #fff 30%, #fff 70%, transparent);
+  opacity: 0.8;
+}
+
+.boot-right {
+  flex: 1;
+  padding-left: 5rem;
+}
+
+.boot-user {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.2rem 4rem 1.2rem 1.2rem;
+  border: 0;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, rgba(0, 48, 156, 0.55), rgba(90, 126, 220, 0));
+  color: #fff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.boot-user:hover,
+.boot-user:focus-visible {
+  outline: none;
+  background: linear-gradient(90deg, rgba(0, 48, 156, 0.9), rgba(90, 126, 220, 0));
+}
+
+.boot-user img {
+  width: 10rem;
+  height: 10rem;
+  border: 0.3rem solid #fff;
+  border-radius: 0.8rem;
+  box-shadow: 0 0 0 0.2rem #ffc75a;
+}
+
+.boot-user b {
+  display: block;
+  font-size: 3.4rem;
+}
+
+.boot-user small {
+  font-size: 2rem;
+  opacity: 0.9;
+}
+
+.portrait .boot-mid {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6rem;
+}
+
+.portrait .boot-left {
+  flex: none;
+  align-items: center;
+  text-align: center;
+  padding: 0;
+}
+
+.portrait .boot-divider {
+  width: 70%;
+  height: 0.2rem;
+  margin: 0;
+  align-self: center;
+  background: linear-gradient(90deg, transparent, #fff 30%, #fff 70%, transparent);
+}
+
+.portrait .boot-right {
+  flex: none;
+  padding: 0;
+}
+
+.stage .key-window {
+  width: 52rem;
+  font-size: 2rem;
+  color: #000;
+}
+
+/* ---------------------------------------------------------- desktop */
+
+.desktop {
+  position: absolute;
+  inset: 0;
+  background: url('/theme/wallpaper.svg') center / cover no-repeat, #3a6ea5;
+  --taskbar: 4.4rem;
+  --gap: 2rem;
+}
+
+.desktop-icons {
+  position: absolute;
+  left: 1.2rem;
+  top: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+  width: 9rem;
+}
+
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  font-size: 1.4rem;
+  text-align: center;
+  text-shadow: 0.1rem 0.1rem 0.15rem #000, 0 0 0.3rem rgba(0, 0, 0, 0.6);
+}
+
+.desktop-icon img {
+  width: 5.2rem;
+  height: 5.2rem;
+}
+
+.win-msn,
+.win-qr,
+.win-photo {
+  position: absolute;
+  display: flex;
+}
+
+.win-msn > .xp-window,
+.win-qr > .xp-window,
+.win-photo > .xp-window {
+  flex: 1;
+}
+
+/* Orizzontale: conversazione a sinistra, QR a destra. */
+.landscape .win-msn {
+  left: 11.5rem;
+  top: var(--gap);
+  right: calc(56rem + 2 * var(--gap));
+  bottom: calc(var(--taskbar) + var(--gap));
+}
+
+.landscape .win-qr {
+  right: var(--gap);
+  top: var(--gap);
+  width: 56rem;
+}
+
+.landscape .win-photo {
+  top: 6rem;
+  bottom: calc(var(--taskbar) + 8rem);
+  left: 30rem;
+  right: calc(56rem + 3 * var(--gap));
+}
+
+/* Verticale: conversazione in alto, QR in basso a sinistra. */
+.portrait .desktop-icons {
+  left: auto;
+  right: 1.6rem;
+  top: auto;
+  bottom: calc(var(--taskbar) + 20rem);
+  flex-direction: row;
+  width: auto;
+  gap: 1.6rem;
+}
+
+.portrait .win-msn {
+  left: var(--gap);
+  right: var(--gap);
+  top: var(--gap);
+  bottom: calc(var(--taskbar) + 2 * var(--gap) + 64rem);
+}
+
+.portrait .win-qr {
+  left: var(--gap);
+  bottom: calc(var(--taskbar) + var(--gap));
+  width: 58rem;
+  height: 64rem;
+}
+
+.portrait .win-photo {
+  left: 5rem;
+  right: 5rem;
+  top: 12rem;
+  bottom: calc(var(--taskbar) + 2 * var(--gap) + 72rem);
+}
+
+/* ------------------------------------------------- finestra conversazione */
+
+.msn-window {
+  font-size: 1.6rem;
+}
+
+.msn-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.msn-screen .msn-menubar {
+  font-size: 1.5rem;
+}
+
+.msn-screen .msn-to {
+  font-size: 1.9rem;
+  padding: 0.5rem 1.2rem;
+}
+
+.screen-tool {
+  font-size: 1.35rem;
+  cursor: default;
+}
+
+.screen-tool:hover {
+  border-color: transparent !important;
+  background: none !important;
+}
+
+.msn-screen .msn-panes {
+  padding: 0.8rem 1rem 0.8rem;
+}
+
+/* Testo dei messaggi: almeno 28 px a 1920×1080. */
+.msn-screen .msn-history {
+  font-size: 2.9rem;
+  padding: 0.6rem 1.6rem 1.6rem;
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+
+.msn-screen .msn-from {
+  font-size: 0.78em;
+  margin-top: 0.15em;
+}
+
+.msn-screen .msn-text {
+  padding-left: 0.9em;
+}
+
+.msn-screen .msn-msg {
+  margin-top: 0.5em;
+}
+
+.msn-screen .msn-msg.grouped {
+  margin-top: 0.12em;
+}
+
+.msn-screen .msn-sys {
+  font-size: 0.82em;
+}
+
+.msn-screen .msn-photo-wrap {
+  padding-left: 0.9em;
+}
+
+.msn-screen .msn-photo {
+  max-width: min(100%, 15em);
+  max-height: 9em;
+}
+
+.empty-screen {
+  justify-content: center;
+  margin-top: 3em !important;
+  text-align: center;
+}
+
+.screen-compose {
+  font-size: 1.6rem;
+}
+
+.screen-compose .msn-compose-tools img {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0.2rem 0.4rem;
+}
+
+.screen-compose-text {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1rem 1rem 1.2rem;
+  color: #6a7a9a;
+  font-size: 2rem;
+  font-style: italic;
+}
+
+.fake-send {
+  margin-left: auto;
+  padding: 0.6rem 2rem;
+  font-style: normal;
+  color: #a1a192;
+  border: 0.1rem solid #c9c7ba;
+  border-radius: 0.3rem;
+  background: #f5f4ea;
+  font-size: 1.7rem;
+}
+
+.msn-screen .msn-status {
+  font-size: 1.4rem;
+  padding: 0.2rem 1.2rem 0.5rem;
+}
+
+.portrait .msn-screen .msn-menubar {
+  display: none;
+}
+
+/* ------------------------------------------------------------- QR */
+
+.qr-window {
+  font-size: 1.6rem;
+}
+
+.qr-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.6rem 2rem 1.4rem;
+  background: linear-gradient(180deg, #fff 0%, #eef4fe 60%, #d7e5fb 100%);
+}
+
+.qr-title {
+  margin: 0 0 1.2rem;
+  font-family: 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 4.6rem;
+  line-height: 1;
+  color: #0b3a8c;
+  text-shadow: 0.15rem 0.15rem 0 #fff;
+}
+
+.qr-frame {
+  padding: 1.2rem;
+  background: #fff;
+  border: 0.2rem solid #7f9db9;
+  box-shadow: 0.3rem 0.3rem 0 #c3d4ef;
+}
+
+.qr-svg {
+  display: block;
+  width: 42rem;
+  height: 42rem;
+  image-rendering: pixelated;
+}
+
+.qr-placeholder {
+  background: repeating-linear-gradient(45deg, #f2f2f2 0 1rem, #fafafa 1rem 2rem);
+}
+
+.qr-text {
+  margin-top: 1.2rem;
+  text-align: center;
+  color: #000;
+}
+
+.qr-host {
+  font-size: 2.8rem;
+  font-weight: bold;
+  letter-spacing: 0.01em;
+  word-break: break-all;
+}
+
+.qr-code {
+  margin-top: 0.4rem;
+  font-size: 2.3rem;
+  color: #333;
+}
+
+.qr-code b {
+  font-family: 'Courier New', 'Liberation Mono', monospace;
+  font-size: 1.3em;
+  letter-spacing: 0.12em;
+  color: #000;
+}
+
+.qr-status {
+  font-size: 1.4rem;
+}
+
+.qr-status > span:last-child {
+  margin-left: auto;
+}
+
+.portrait .qr-body {
+  padding: 1.2rem 1.6rem 1rem;
+}
+
+.portrait .qr-title {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.portrait .qr-svg {
+  width: 38rem;
+  height: 38rem;
+}
+
+.portrait .qr-host {
+  font-size: 2.5rem;
+}
+
+/* ------------------------------------------------------------- foto */
+
+.win-photo {
+  animation: pop-in 0.18s ease-out;
+  z-index: 5;
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.photo-window {
+  font-size: 1.6rem;
+}
+
+.viewer-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #fff;
+  border: 0.1rem solid #a7a6aa;
+  margin: 0.4rem;
+}
+
+.viewer-body img {
+  position: absolute;
+  inset: 1.2rem;
+  width: calc(100% - 2.4rem);
+  height: calc(100% - 2.4rem);
+  object-fit: contain;
+  filter: drop-shadow(0.3rem 0.3rem 0.4rem rgba(0, 0, 0, 0.25));
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.2rem 1rem;
+  font-size: 1.9rem;
+}
+
+.vb-btn {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.4rem;
+  background: radial-gradient(circle at 35% 30%, #a6e07a, #3c9a1a 70%);
+  border: 0.15rem solid #2a6b12;
+}
+
+.vb-sep {
+  width: 0.1rem;
+  height: 3rem;
+  background: #a7a6aa;
+}
+
+.vb-queue {
+  margin-left: auto;
+  color: #555;
+}
+
+/* ------------------------------------------------------- notifiche */
+
+.toast {
+  position: absolute;
+  right: 1rem;
+  bottom: calc(var(--taskbar) + 1rem);
+  width: 40rem;
+  z-index: 10;
+  font-size: 1.9rem;
+  border: 0.15rem solid #4a6eb6;
+  border-radius: 0.6rem 0.6rem 0 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fff 0%, #e2ecfb 60%, #c6d9f6 100%);
+  box-shadow: 0.3rem 0.3rem 0.8rem rgba(0, 0, 0, 0.4);
+  animation: toast-in 0.45s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.toast-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.6rem;
+  background: linear-gradient(180deg, #4f86e8, #2457c9);
+}
+
+.toast-title img {
+  width: 2rem;
+  height: 2rem;
+}
+
+.toast-title span:nth-child(2) {
+  flex: 1;
+}
+
+.toast-x {
+  font-size: 1rem;
+}
+
+.toast-body {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.4rem 1.6rem 1.8rem;
+}
+
+.toast-body img {
+  width: 5rem;
+  height: 5rem;
+  flex: none;
+}
+
+.toast-body p {
+  margin: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.toast-body b {
+  color: #0b3a8c;
+}
+
+.portrait .toast {
+  bottom: calc(var(--taskbar) + 1.6rem);
+  width: 42rem;
+}
+
+/* ------------------------------------------------------- barra applicazioni */
+
+.taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--taskbar);
+  display: flex;
+  align-items: stretch;
+  z-index: 20;
+  font-size: 1.6rem;
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    #1f2f86 0%,
+    #3165c4 3%,
+    #3682e5 6%,
+    #4490e6 10%,
+    #3883e5 12%,
+    #2b71e0 15%,
+    #2663da 18%,
+    #235bd6 20%,
+    #2258d5 23%,
+    #2157d6 38%,
+    #245ddb 54%,
+    #2562df 86%,
+    #245fdc 89%,
+    #2158d4 92%,
+    #1d4ec0 95%,
+    #1941a5 98%
+  );
+}
+
+.start-button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 2.6rem 0 1rem;
+  margin-right: 1rem;
+  border-radius: 0 1.4rem 1.4rem 0;
+  font-size: 2.4rem;
+  font-weight: bold;
+  font-style: italic;
+  text-shadow: 0.1rem 0.15rem 0.1rem rgba(0, 0, 0, 0.55);
+  letter-spacing: 0.02em;
+  background: linear-gradient(
+    180deg,
+    #3c8f3c 0%,
+    #73c26e 6%,
+    #52b04c 14%,
+    #3f9b38 30%,
+    #389236 55%,
+    #318a30 80%,
+    #3c9a3a 92%,
+    #2d7a2d 100%
+  );
+  box-shadow: inset -0.2rem 0 0.3rem rgba(0, 0, 0, 0.35), 0.2rem 0 0.3rem rgba(0, 0, 0, 0.3);
+}
+
+.start-button img {
+  width: 2.8rem;
+  height: 2.8rem;
+  filter: drop-shadow(0.1rem 0.1rem 0.1rem rgba(0, 0, 0, 0.45));
+}
+
+.task-buttons {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.4rem 0;
+}
+
+.task-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  width: 30rem;
+  padding: 0 1rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(180deg, #3c81f3 0%, #3880f3 50%, #2e6ce0 100%);
+  box-shadow: inset 0 0 0.1rem #fff, inset -0.1rem -0.1rem 0.1rem rgba(0, 0, 0, 0.4);
+  font-size: 1.5rem;
+}
+
+.task-button.active {
+  background: linear-gradient(180deg, #1e52b7 0%, #1948a6 100%);
+  box-shadow: inset 0.1rem 0.1rem 0.2rem rgba(0, 0, 0, 0.5);
+}
+
+.task-button img {
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: none;
+}
+
+.task-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portrait .task-button {
+  width: 22rem;
+}
+
+.tray {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.6rem 0 1.4rem;
+  margin-left: 1rem;
+  background: linear-gradient(180deg, #0c59b9 0%, #139ee9 5%, #18b5f2 10%, #139beb 15%, #1290e8 25%, #0d8dea 50%, #0d9ff1 80%, #0f9eed 90%, #119be9 95%, #1088e0 100%);
+  border-left: 0.1rem solid #1042af;
+  box-shadow: inset 0.1rem 0 0.1rem #18bbff;
+}
+
+.tray img {
+  width: 2rem;
+  height: 2rem;
+}
+
+.tray-off {
+  animation: tray-blink 2s steps(1) infinite;
+}
+
+@keyframes tray-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.tray-clock {
+  font-size: 1.6rem;
+  margin-left: 0.4rem;
+}

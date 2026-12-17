@@ -1,0 +1,297 @@
+html,
+body {
+  min-height: 100%;
+  background: url('/theme/wallpaper.svg') center / cover fixed no-repeat, #3a6ea5;
+}
+
+body {
+  font-size: 15px;
+}
+
+.admin-app {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  padding: max(0.5em, env(safe-area-inset-top)) 0.5em 0.5em;
+}
+
+.admin-app.center {
+  align-items: center;
+}
+
+.admin-wait {
+  color: #fff;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.admin-window {
+  width: min(52em, 100%);
+  height: calc(100dvh - 1em);
+  font-size: 15px;
+}
+
+.key-window {
+  width: min(26em, 100%);
+  font-size: 15px;
+}
+
+.key-form .xp-input {
+  width: 100%;
+  font-size: 16px;
+  min-height: 44px;
+}
+
+.key-form .xp-button {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.admin-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.5em 0.7em;
+  flex-wrap: wrap;
+}
+
+.admin-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-left: auto;
+  font-weight: bold;
+  color: #2b6b12;
+}
+
+.admin-online img {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.admin-badge {
+  padding: 0.1em 0.5em;
+  background: #ffcc00;
+  border: 1px solid #8a6a00;
+  font-weight: bold;
+  font-size: 0.85em;
+}
+
+.admin-badge.ended {
+  background: #d40000;
+  color: #fff;
+}
+
+.admin-dot {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  flex: none;
+  background: #aaa;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.admin-dot.online {
+  background: #3fbf1f;
+}
+
+.admin-dot.connecting {
+  background: #ffcc00;
+}
+
+.admin-dot.offline {
+  background: #c00;
+}
+
+.admin-tabs .xp-tab {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.admin-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 0.5em 0.5em;
+  padding: 0.5em;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.admin-empty {
+  color: #777;
+  text-align: center;
+}
+
+.admin-item {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+  padding: 0.4em 0.5em 0.5em;
+  border: 1px solid #d8dfe9;
+  background: #fff;
+}
+
+.admin-item > .msn-msg,
+.admin-item > .msn-sys {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-item .msn-photo {
+  max-width: 9em;
+  max-height: 7em;
+}
+
+.admin-item.hidden {
+  background: #f3f3f3;
+}
+
+.admin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  flex: none;
+}
+
+.admin-actions .xp-button,
+.admin-user .xp-button {
+  min-width: 6.5em;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.admin-note {
+  color: #777;
+  font-size: 0.85em;
+  text-align: center;
+  padding: 0.3em 0;
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.3em 0.5em;
+  background: #fff;
+  border: 1px solid #d8dfe9;
+}
+
+.admin-user.banned .admin-user-name {
+  text-decoration: line-through;
+  color: #888;
+}
+
+.admin-user-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: bold;
+}
+
+.admin-user-count {
+  color: #777;
+  font-size: 0.85em;
+}
+
+.admin-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+
+.admin-settings .xp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  background: #fff;
+}
+
+.xp-check.big {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.xp-check.big input {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.xp-button.wide {
+  min-height: 44px;
+  font-size: 16px;
+  align-self: flex-start;
+}
+
+.admin-name-row {
+  display: flex;
+  gap: 0.4em;
+}
+
+.admin-name-row .xp-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  min-height: 44px;
+}
+
+.admin-name-row .xp-button {
+  min-height: 44px;
+}
+
+.xp-range {
+  width: 100%;
+  min-height: 44px;
+  accent-color: #316ac5;
+}
+
+.admin-hint {
+  margin: 0;
+  color: #666;
+  font-size: 0.85em;
+  line-height: 1.35;
+}
+
+.admin-invite {
+  display: flex;
+  gap: 0.8em;
+  align-items: center;
+}
+
+.admin-qr {
+  width: 8em;
+  height: 8em;
+  flex: none;
+}
+
+.admin-invite-url {
+  word-break: break-all;
+  margin-bottom: 0.3em;
+}
+
+.admin-stats td {
+  padding: 0.15em 1em 0.15em 0;
+}
+
+.admin-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2em;
+  transform: translateX(-50%);
+  z-index: 100;
+  font-weight: bold;
+}
+
+.xp-dialog {
+  font-size: 15px;
+}
+
+.xp-dialog .xp-button {
+  min-height: 44px;
+  font-size: 15px;
+}

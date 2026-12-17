@@ -1,0 +1,362 @@
+/* Finestra di conversazione in stile messenger anni 2000 (misure in em). */
+
+.msn {
+  background: linear-gradient(180deg, #e6effc 0%, #d4e3f9 30%, #c3d6f3 100%);
+}
+
+.msn-menubar {
+  display: flex;
+  gap: 0.2em;
+  padding: 0.15em 0.4em;
+  background: var(--xp-face);
+  border-bottom: 0.09em solid #fff;
+  box-shadow: 0 0.09em 0 #c8c5b2;
+  color: #000;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.msn-menubar span {
+  padding: 0.1em 0.5em;
+}
+
+.msn-toolbar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25em;
+  padding: 0.3em 0.6em;
+  background: linear-gradient(180deg, #fafcff 0%, #e3edfc 45%, #cfdff7 100%);
+  border-bottom: 0.09em solid #a5bfe6;
+}
+
+.msn-toolbar .xp-toolbtn img {
+  width: 2.3em;
+  height: 2.3em;
+}
+
+.msn-to {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.7em;
+  color: #2b3f6b;
+  border-bottom: 0.09em solid #a5bfe6;
+  background: linear-gradient(180deg, #f4f8ff, #e2ebfa);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.msn-to b {
+  color: #000;
+}
+
+.msn-to img {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.msn-to .msn-online {
+  margin-left: auto;
+  color: #2b6b12;
+  font-weight: bold;
+}
+
+.msn-panes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 0.5em 0.6em 0.6em;
+}
+
+.msn-history {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fff;
+  border: 0.09em solid #7f9db9;
+  border-radius: 0.2em;
+  padding: 0.5em 0.8em 0.8em;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.msn-msg {
+  margin: 0.55em 0 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.msn-msg.grouped {
+  margin-top: 0.15em;
+}
+
+.msn-from {
+  color: #5a5a5a;
+  line-height: 1.3;
+}
+
+.msn-nick {
+  color: #5a5a5a;
+}
+
+.msn-time {
+  float: right;
+  font-size: 0.85em;
+  color: #9a9a9a;
+}
+
+.msn-text {
+  padding-left: 1.1em;
+  line-height: 1.32;
+  white-space: pre-wrap;
+  color: #000;
+  font-family: Tahoma, Verdana, 'DejaVu Sans', sans-serif;
+}
+
+.msn-removed {
+  color: #8a8a8a;
+  font-style: italic;
+}
+
+.msn-msg.pending .msn-text {
+  opacity: 0.55;
+}
+
+.msn-msg.failed .msn-text {
+  color: #b00 !important;
+  text-decoration: line-through;
+}
+
+.msn-msg.is-hidden {
+  opacity: 0.45;
+}
+
+.msn-msg.is-hidden .msn-text {
+  text-decoration: line-through;
+}
+
+.emo {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.28em;
+  margin: 0 0.05em;
+}
+
+.msn-sys {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.55em 0 0;
+  color: #6a6a6a;
+  overflow-wrap: anywhere;
+}
+
+.msn-sys-icon {
+  width: 1.4em;
+  height: 1.4em;
+  flex: none;
+}
+
+.msn-nudge b {
+  color: #3a3a3a;
+}
+
+.msn-photo-wrap {
+  padding: 0.3em 0 0 1.1em;
+}
+
+.msn-photo {
+  display: block;
+  max-width: min(100%, 22em);
+  max-height: 16em;
+  width: auto;
+  height: auto;
+  border: 0.09em solid #9fb4d6;
+  padding: 0.18em;
+  background: #fff;
+  box-shadow: 0.15em 0.15em 0 #dbe5f5;
+  object-fit: contain;
+}
+
+.msn-compose {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 0.09em solid #7f9db9;
+  border-radius: 0.2em;
+}
+
+.msn-compose-tools {
+  display: flex;
+  gap: 0.1em;
+  align-items: center;
+  padding: 0.15em 0.3em;
+  border-bottom: 0.09em solid #dce6f5;
+  background: linear-gradient(180deg, #fbfdff, #eef4fd);
+}
+
+.msn-status {
+  flex: none;
+  padding: 0.1em 0.7em 0.35em;
+  color: #4a5a7a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tremolio del trillo: breve, solo spostamenti (nessun lampeggio). */
+@keyframes msn-shake {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-1.2em, 0.4em); }
+  20% { transform: translate(1em, -0.5em); }
+  30% { transform: translate(-1em, -0.3em); }
+  40% { transform: translate(1.1em, 0.5em); }
+  50% { transform: translate(-0.8em, 0.4em); }
+  60% { transform: translate(0.8em, -0.4em); }
+  70% { transform: translate(-0.6em, -0.2em); }
+  80% { transform: translate(0.5em, 0.3em); }
+  90% { transform: translate(-0.3em, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+.shake {
+  animation: msn-shake 0.7s linear 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation-duration: 0.35s;
+  }
+}
+
+/* ----------------------------------------------------------- selettori */
+
+.picker {
+  background: #fff;
+  border: 0.09em solid #7f9db9;
+  box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.3);
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75em, 1fr));
+  gap: 0.15em;
+  padding: 0.4em;
+}
+
+.picker-cell {
+  display: grid;
+  place-items: center;
+  min-height: 2.75em;
+  border: 0.09em solid transparent;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.picker-cell:hover,
+.picker-cell:focus-visible {
+  border-color: #316ac5;
+  background: #e8f0fc;
+  outline: none;
+}
+
+.picker-cell img {
+  width: 1.75em;
+  height: 1.75em;
+}
+
+.picker-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.6em 0.5em;
+  border-top: 0.09em solid #dce6f5;
+  color: #555;
+  font-size: 0.9em;
+}
+
+.picker-foot code {
+  font-family: inherit;
+  font-weight: bold;
+}
+
+.style-picker {
+  padding: 0.5em 0.6em 0;
+}
+
+.style-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  margin-bottom: 0.6em;
+}
+
+.style-label {
+  color: #0046d5;
+}
+
+.font-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+}
+
+.font-item {
+  font-size: 0.93em;
+  min-height: 44px;
+  padding: 0.1em 0.55em;
+  border: 0.09em solid #c3c3c3;
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.font-item.on {
+  background: var(--xp-select);
+  border-color: var(--xp-select);
+  color: #fff;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 44px));
+  gap: 0.3em;
+}
+
+.color-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 36px;
+  border: 0.15em solid #fff;
+  outline: 0.09em solid #808080;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.color-cell.on {
+  outline: 0.2em solid #000;
+}
+
+.style-toggles {
+  flex-direction: row;
+  gap: 1.5em;
+}
+
+.style-toggles .xp-check {
+  min-height: 2.75em;
+}
+
+.style-preview {
+  padding: 0.5em;
+  margin-bottom: 0.5em;
+  border: 0.09em dashed #a5bfe6;
+  background: #f7faff;
+  font-family: Tahoma, sans-serif;
+}

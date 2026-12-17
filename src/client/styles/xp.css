@@ -1,0 +1,550 @@
+/*
+ * Tema "Luna blu" ricreato a mano. Tutte le misure sono in em:
+ * la stessa finestra scala dal telefono al proiettore cambiando font-size.
+ */
+
+:root {
+  --xp-font: Tahoma, Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif;
+  --xp-face: #ece9d8;
+  --xp-face-light: #f5f4ea;
+  --xp-frame: #0831d9;
+  --xp-frame-dark: #001ea0;
+  --xp-text: #000;
+  --xp-field-border: #7f9db9;
+  --xp-select: #316ac5;
+  --xp-focus-orange: #f8b636;
+  --xp-hover-orange: #e5a01a;
+  --xp-link: #0033cc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--xp-font);
+  color: var(--xp-text);
+  -webkit-font-smoothing: auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* ------------------------------------------------------------------ finestra */
+
+.xp-window {
+  display: flex;
+  flex-direction: column;
+  background: var(--xp-face);
+  border: 0.25em solid var(--xp-frame);
+  border-top: 0;
+  border-radius: 0.7em 0.7em 0 0;
+  box-shadow:
+    inset -0.09em -0.09em var(--xp-frame-dark),
+    inset 0.09em 0.09em #166aee,
+    0.25em 0.25em 0.6em rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+
+.xp-window.inactive {
+  border-color: #7a96df;
+}
+
+.xp-titlebar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 2.6em;
+  padding: 0 0.3em 0 0.45em;
+  margin: 0 -0.25em;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1em;
+  border-radius: 0.65em 0.65em 0 0;
+  text-shadow: 0.08em 0.08em #0f1089;
+  background: linear-gradient(
+    180deg,
+    #0058ee 0%,
+    #3593ff 4%,
+    #288eff 6%,
+    #127dff 8%,
+    #036ffc 10%,
+    #0262ee 14%,
+    #0057e5 20%,
+    #0054e3 24%,
+    #0055eb 56%,
+    #005bf5 66%,
+    #026afe 76%,
+    #0062ef 86%,
+    #0052d6 92%,
+    #0040ab 94%,
+    #003092 100%
+  );
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.xp-window.inactive .xp-titlebar {
+  background: linear-gradient(180deg, #7697e7 0%, #7e9ee3 3%, #94afe8 6%, #97b4e9 8%, #82a5e4 14%, #7c9fe2 17%, #7996de 25%, #7b99e1 56%, #82a9e9 81%, #80a5e7 89%, #7b96e1 94%, #7a93df 97%, #abbae3 100%);
+  text-shadow: none;
+  color: #d8e4f8;
+}
+
+.xp-titlebar .xp-title-icon {
+  width: 1.45em;
+  height: 1.45em;
+  flex: none;
+  filter: drop-shadow(0 0 0.04em rgba(0, 0, 0, 0.4));
+}
+
+.xp-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.18em;
+  letter-spacing: 0.01em;
+}
+
+.xp-controls {
+  display: flex;
+  gap: 0.18em;
+  flex: none;
+}
+
+.xp-ctl {
+  position: relative;
+  width: 1.95em;
+  height: 1.95em;
+  border: 0.09em solid #fff;
+  border-radius: 0.27em;
+  padding: 0;
+  background: radial-gradient(circle at 90% 90%, #0054e9 0%, #2263d5 55%, #4479e4 70%, #a3bbec 90%, #fff 100%);
+  box-shadow: inset -0.09em -0.09em 0.2em rgba(0, 0, 0, 0.25);
+  cursor: default;
+}
+
+.xp-ctl.close {
+  background: radial-gradient(circle at 90% 90%, #cc4600 0%, #dc6527 55%, #cd7546 70%, #ffccb2 90%, #fff 100%);
+}
+
+.xp-ctl::before,
+.xp-ctl::after {
+  content: '';
+  position: absolute;
+  background: #fff;
+}
+
+.xp-ctl.min::before {
+  left: 22%;
+  bottom: 22%;
+  width: 40%;
+  height: 0.2em;
+}
+
+.xp-ctl.max::before {
+  left: 22%;
+  top: 20%;
+  width: 56%;
+  height: 56%;
+  background: transparent;
+  border: 0.09em solid #fff;
+  border-top-width: 0.27em;
+}
+
+.xp-ctl.close::before,
+.xp-ctl.close::after {
+  left: 45%;
+  top: 18%;
+  width: 0.2em;
+  height: 64%;
+  transform: rotate(45deg);
+}
+
+.xp-ctl.close::after {
+  transform: rotate(-45deg);
+}
+
+.xp-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.xp-statusbar {
+  flex: none;
+  display: flex;
+  gap: 0.2em;
+  padding: 0.2em 0.2em 0.15em;
+  border-top: 0.09em solid #fff;
+  background: var(--xp-face);
+  color: #222;
+}
+
+.xp-statusbar > * {
+  padding: 0.15em 0.5em;
+  border: 0.09em solid;
+  border-color: #a7a6aa #fff #fff #a7a6aa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------- pulsanti */
+
+.xp-button {
+  font: inherit;
+  color: #000;
+  min-width: 6.4em;
+  min-height: 2.1em;
+  padding: 0.25em 1em;
+  border: 0.09em solid #003c74;
+  border-radius: 0.27em;
+  background: linear-gradient(180deg, #fff 0%, #f6f5f0 40%, #ecebe6 86%, #d6d0c5 100%);
+  box-shadow: inset -0.09em -0.09em 0 #d6d0c5;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.xp-button:hover:not(:disabled) {
+  box-shadow:
+    inset 0 -0.09em 0 #e5a01a,
+    inset 0 0.18em 0 #ffe6a0,
+    inset -0.18em 0 0 #f8b636,
+    inset 0.18em 0 0 #f8b636;
+}
+
+.xp-button:focus-visible,
+.xp-button.default {
+  outline: none;
+  box-shadow:
+    inset -0.09em -0.09em 0 #a6b8e6,
+    inset 0.09em 0.09em 0 #cee7ff,
+    inset -0.18em -0.18em 0 #98b8ea,
+    inset 0.18em 0.18em 0 #bcd4f6;
+}
+
+.xp-button:active:not(:disabled) {
+  background: linear-gradient(180deg, #cdcac3 0%, #e3e3db 8%, #e5e5de 94%, #f2f2f1 100%);
+  box-shadow: none;
+}
+
+.xp-button:disabled {
+  color: #a1a192;
+  border-color: #c9c7ba;
+  background: #f5f4ea;
+  box-shadow: none;
+  cursor: default;
+}
+
+.xp-button.danger {
+  color: #8a0000;
+  font-weight: bold;
+}
+
+/* Pulsante "piatto" della barra strumenti in stile messenger. */
+.xp-toolbtn {
+  font: inherit;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  padding: 0.2em 0.45em;
+  color: #1d3c79;
+  background: transparent;
+  border: 0.09em solid transparent;
+  border-radius: 0.27em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.xp-toolbtn:hover:not(:disabled),
+.xp-toolbtn.on {
+  border-color: #8aa8d8;
+  background: linear-gradient(180deg, #fefefe, #dde9fb);
+}
+
+.xp-toolbtn:active:not(:disabled) {
+  background: linear-gradient(180deg, #c9dbf7, #e9f1fd);
+}
+
+.xp-toolbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------------- campi */
+
+.xp-input,
+.xp-textarea,
+.xp-select {
+  font: inherit;
+  color: #000;
+  background: #fff;
+  border: 0.09em solid var(--xp-field-border);
+  border-radius: 0;
+  padding: 0.3em 0.4em;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.xp-input:focus,
+.xp-textarea:focus,
+.xp-select:focus {
+  border-color: #3d6bd0;
+}
+
+.xp-textarea {
+  resize: none;
+}
+
+.xp-select {
+  padding-right: 1.8em;
+  background:
+    linear-gradient(180deg, #c3d6fd, #b2c9f9) right 0.09em top 0.09em / 1.55em calc(100% - 0.18em) no-repeat,
+    #fff;
+}
+
+.xp-label {
+  display: block;
+  margin: 0 0 0.3em;
+}
+
+.xp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.xp-check input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0;
+  border: 0.09em solid #1c5180;
+  background: linear-gradient(135deg, #dcdcd7, #fff);
+  display: grid;
+  place-items: center;
+}
+
+.xp-check input:checked::after {
+  content: '';
+  width: 0.3em;
+  height: 0.6em;
+  margin-top: -0.12em;
+  border: solid #21a121;
+  border-width: 0 0.18em 0.18em 0;
+  transform: rotate(45deg);
+}
+
+.xp-group {
+  border: 0.09em solid #d0d0bf;
+  border-radius: 0.27em;
+  padding: 0.6em 0.8em 0.8em;
+  margin: 0;
+}
+
+.xp-group > legend {
+  color: #0046d5;
+  padding: 0 0.3em;
+}
+
+.xp-link {
+  color: var(--xp-link);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  font: inherit;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------------- schede */
+
+.xp-tabs {
+  display: flex;
+  gap: 0.09em;
+  padding: 0 0.3em;
+  margin-bottom: -0.09em;
+  position: relative;
+  z-index: 1;
+}
+
+.xp-tab {
+  font: inherit;
+  padding: 0.35em 0.9em;
+  border: 0.09em solid #919b9c;
+  border-bottom: 0;
+  border-radius: 0.27em 0.27em 0 0;
+  background: linear-gradient(180deg, #fff, #ecebe5 70%, #d8d2bd);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.xp-tab.active {
+  background: #fcfcfe;
+  border-top: 0.27em solid #e68b2c;
+  padding-top: 0.2em;
+  margin-top: -0.15em;
+  border-bottom: 0.09em solid #fcfcfe;
+}
+
+.xp-tabpanel {
+  border: 0.09em solid #919b9c;
+  background: #fcfcfe;
+  padding: 0.7em;
+}
+
+/* --------------------------------------------------------------------- dialoghi */
+
+.xp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1em;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.xp-dialog {
+  width: min(28em, 100%);
+  max-height: 100%;
+}
+
+.xp-dialog .xp-dialog-content {
+  display: flex;
+  gap: 0.9em;
+  align-items: flex-start;
+  padding: 1.1em 1em 0.6em;
+}
+
+.xp-dialog .xp-dialog-icon {
+  width: 2.9em;
+  height: 2.9em;
+  flex: none;
+}
+
+.xp-dialog .xp-dialog-text {
+  flex: 1;
+  padding-top: 0.3em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.xp-dialog .xp-dialog-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.5em 1em 1em;
+}
+
+/* Fumetto (balloon) dell'area di notifica. */
+.xp-balloon {
+  position: relative;
+  background: #ffffe1;
+  border: 0.09em solid #000;
+  border-radius: 0.6em;
+  padding: 0.6em 0.8em;
+  box-shadow: 0.2em 0.2em 0.4em rgba(0, 0, 0, 0.3);
+  line-height: 1.3;
+}
+
+.xp-balloon strong {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-bottom: 0.2em;
+}
+
+/* Barra di avanzamento a blocchi verdi. */
+.xp-progress {
+  height: 1.2em;
+  border: 0.09em solid #686868;
+  border-radius: 0.27em;
+  background: #fff;
+  padding: 0.09em;
+  overflow: hidden;
+}
+
+.xp-progress > div {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #2fbd2f 0 0.6em, transparent 0.6em 0.8em);
+  transition: width 0.2s linear;
+}
+
+.xp-progress.marquee > div {
+  width: 30% !important;
+  animation: xp-marquee 1.4s linear infinite;
+}
+
+@keyframes xp-marquee {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------ accesso con chiave */
+
+.key-window {
+  width: min(26em, 100%);
+}
+
+.key-form {
+  padding: 1em;
+}
+
+.key-row {
+  display: flex;
+  gap: 0.8em;
+  align-items: center;
+  margin-bottom: 0.8em;
+}
+
+.key-row img {
+  width: 2.6em;
+  height: 2.6em;
+}
+
+.key-row p {
+  margin: 0;
+}
+
+.key-form .xp-input {
+  width: 100%;
+}
+
+.key-error {
+  color: #b00;
+  margin: 0.5em 0 0;
+}
