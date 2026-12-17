@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "nenechat",
   "main": "src/worker/index.ts",
+  // Indirizzo pubblico nenechat.<sottodominio>.workers.dev: deve restare attivo.
+  "workers_dev": true,
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist/client",
