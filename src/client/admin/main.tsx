@@ -7,7 +7,7 @@ import { ChatStore } from '../lib/chat-store';
 import { QrCode } from '../lib/qr';
 import { downloadInvitePng, PrintInvite } from '../lib/invite';
 import { RoomSocket, type SocketStatus } from '../lib/socket';
-import { icon, MessageView, XpDialog, XpWindow, type DialogSpec } from '../lib/ui';
+import { icon, MessageView, PhotoLightbox, XpDialog, XpWindow, type DialogSpec } from '../lib/ui';
 import '../styles/xp.css';
 import '../styles/msn.css';
 import './admin.css';
@@ -41,6 +41,7 @@ interface Stats {
 function Panel() {
   const [, rerender] = useReducer((x: number) => x + 1, 0);
   const store = useMemo(() => new ChatStore(400, true), []);
+  const [viewerId, setViewerId] = useState<number | null>(null);
   const [status, setStatus] = useState<SocketStatus>('connecting');
   const [settings, setSettings] = useState<RoomSettings | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -185,7 +186,7 @@ function Panel() {
                 const u = m.userId ? userMap.get(m.userId) : undefined;
                 return (
                   <div class={`admin-item ${m.hidden ? 'hidden' : ''}`} key={m.id}>
-                    <MessageView m={m} showTime />
+                    <MessageView m={m} showTime onOpenPhoto={setViewerId} />
                     <div class="admin-actions">
                       {m.hidden ? (
                         <span class="admin-note">Nascosto</span>
@@ -365,6 +366,9 @@ function Panel() {
           )}
         </div>
       </XpWindow>
+      {viewerId !== null && (
+        <PhotoLightbox m={store.messages.find((m) => m.id === viewerId)} onClose={() => setViewerId(null)} />
+      )}
       {info && settings && <PrintInvite partyName={settings.partyName} {...info} />}
       {toast && <div class="xp-balloon admin-toast">{toast}</div>}
       {dialog && (

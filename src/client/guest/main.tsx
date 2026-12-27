@@ -13,6 +13,7 @@ import {
   EmoticonPicker,
   icon,
   MessageView,
+  PhotoLightbox,
   RichText,
   StylePicker,
   useStickToBottom,
@@ -211,6 +212,7 @@ interface ChatProps {
 
 function Chat({ onLogout, onFatal, setDialog }: ChatProps) {
   const [, rerender] = useReducer((x: number) => x + 1, 0);
+  const [viewerId, setViewerId] = useState<number | null>(null);
   const store = useMemo(() => new ChatStore(LIMITS.guestDomMax), []);
   const [status, setStatus] = useState<{ s: SocketStatus; retry?: number }>({ s: 'connecting' });
   const [joined, setJoined] = useState(false);
@@ -577,6 +579,7 @@ function Chat({ onLogout, onFatal, setDialog }: ChatProps) {
                 prev={all[i - 1]}
                 pending={pendingMessages.includes(m)}
                 onPhotoLoad={() => scrollToBottom()}
+                onOpenPhoto={setViewerId}
               />
             ))}
             {photo && (
@@ -683,6 +686,10 @@ function Chat({ onLogout, onFatal, setDialog }: ChatProps) {
         hidden
         onChange={(e) => onFile(e.currentTarget.files?.[0])}
       />
+      {viewerId !== null && (
+        <PhotoLightbox m={store.messages.find((m) => m.id === viewerId)} onClose={() => setViewerId(null)} />
+      )}
+
       {photo?.state === 'confirm' && photo.p && (
         <div class="xp-overlay">
           <XpWindow title="Invia foto" iconName="viewer" class="photo-confirm" controls={['close']} onClose={() => setPhoto(null)}>

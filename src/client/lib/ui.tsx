@@ -1,5 +1,5 @@
 import type { ComponentChildren, CSSProperties } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { COLORS, FONTS } from '../../shared/config';
 import { EMOTICONS, tokenize } from '../../shared/emoticons';
 import type { ChatMessage, TextStyle } from '../../shared/protocol';
@@ -144,10 +144,12 @@ export interface MessageViewProps {
   failed?: boolean;
   showTime?: boolean;
   onPhotoLoad?: () => void;
+  /** Tocco sulla foto: la apre a tutto schermo. */
+  onOpenPhoto?: (messageId: number) => void;
   extra?: ComponentChildren;
 }
 
-export function MessageView({ m, prev, pending, failed, showTime, onPhotoLoad, extra }: MessageViewProps) {
+export function MessageView({ m, prev, pending, failed, showTime, onPhotoLoad, onOpenPhoto, extra }: MessageViewProps) {
   if (m.kind === 'nudge') {
     return (
       <div class="msn-sys msn-nudge" data-id={m.id}>
@@ -188,6 +190,12 @@ export function MessageView({ m, prev, pending, failed, showTime, onPhotoLoad, e
       {m.kind === 'photo' ? (
         m.photo ? (
           <div class="msn-photo-wrap">
+            <button
+              type="button"
+              class="msn-photo-btn"
+              aria-label={`Apri la foto di ${m.nickname} a tutto schermo`}
+              onClick={() => onOpenPhoto?.(m.id)}
+            >
             <img
               class="msn-photo"
               src={`/api/photo/${m.photo.id}`}
@@ -199,6 +207,7 @@ export function MessageView({ m, prev, pending, failed, showTime, onPhotoLoad, e
               loading="eager"
               decoding="async"
             />
+            </button>
           </div>
         ) : (
           <div class="msn-text msn-removed">[foto rimossa]</div>
@@ -209,6 +218,39 @@ export function MessageView({ m, prev, pending, failed, showTime, onPhotoLoad, e
         </div>
       )}
       {extra}
+    </div>
+  );
+}
+
+// ------------------------------------------------------- foto a tutto schermo
+
+/**
+ * Foto a tutto schermo; si chiude toccando ovunque o con Esc. Riceve il
+ * messaggio dall'elenco attuale: se viene nascosto o cancellato si chiude.
+ */
+export function PhotoLightbox({ m, onClose }: { m: ChatMessage | undefined; onClose: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const open = !!m?.photo;
+  // Layout effect: Esc deve funzionare appena la foto è visibile.
+  useLayoutEffect(() => {
+    // Se la foto sparisce (moderazione), non deve riaprirsi da sola.
+    if (!open) {
+      onClose();
+      return;
+    }
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  if (!m?.photo) return null;
+  return (
+    <div class="photo-lightbox" role="dialog" aria-modal="true" aria-label={`Foto di ${m.nickname}`} onClick={onClose}>
+      <img src={`/api/photo/${m.photo.id}`} alt={`Foto di ${m.nickname}`} onError={onClose} />
+      <div class="lightbox-caption">Foto di {m.nickname}</div>
+      <button ref={ref} type="button" class="xp-ctl close lightbox-close" aria-label="Chiudi" />
     </div>
   );
 }

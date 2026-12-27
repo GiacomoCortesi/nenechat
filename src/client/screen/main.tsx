@@ -8,7 +8,7 @@ import { ChatStore } from '../lib/chat-store';
 import { restartAnimation } from '../lib/dom';
 import { QrCode } from '../lib/qr';
 import { RoomSocket, type SocketStatus } from '../lib/socket';
-import { icon, MessageView, XpWindow } from '../lib/ui';
+import { icon, MessageView, PhotoLightbox, XpWindow } from '../lib/ui';
 import '../styles/xp.css';
 import '../styles/msn.css';
 import './screen.css';
@@ -287,6 +287,7 @@ interface Toast {
 function Desktop({ portrait }: { portrait: boolean }) {
   const [, rerender] = useReducer((x: number) => x + 1, 0);
   const store = useMemo(() => new ChatStore(LIMITS.screenDomMax), []);
+  const [viewerId, setViewerId] = useState<number | null>(null);
   const [status, setStatus] = useState<SocketStatus>('connecting');
   const [settings, setSettings] = useState<RoomSettings | null>(null);
   const [online, setOnline] = useState(0);
@@ -476,7 +477,7 @@ function Desktop({ portrait }: { portrait: boolean }) {
                   </div>
                 )}
                 {messages.map((m, i) => (
-                  <MessageView key={m.id} m={m} prev={messages[i - 1]} onPhotoLoad={scrollDown} />
+                  <MessageView key={m.id} m={m} prev={messages[i - 1]} onPhotoLoad={scrollDown} onOpenPhoto={setViewerId} />
                 ))}
               </div>
               <div class="msn-compose screen-compose">
@@ -564,6 +565,9 @@ function Desktop({ portrait }: { portrait: boolean }) {
       )}
 
       <Taskbar status={status} partyName={partyName} photoOpen={!!current} volume={settings?.volume ?? 60} />
+      {viewerId !== null && (
+        <PhotoLightbox m={store.messages.find((m) => m.id === viewerId)} onClose={() => setViewerId(null)} />
+      )}
     </div>
   );
 }

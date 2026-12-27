@@ -152,6 +152,22 @@ try {
     results.push(`    (foto salvata: ${dims[0]}×${dims[1]}, ${Math.round(body.length / 1024)} KB, nessun EXIF/GPS)`);
   });
 
+  await step('foto: un tocco la apre a tutto schermo, un altro la chiude', async () => {
+    for (const page of [phone1, screen]) {
+      await page.locator('.msn-photo-btn').last().click();
+      await page.waitForSelector('.photo-lightbox img', { timeout: 3000 });
+      const box = await page.locator('.photo-lightbox').boundingBox();
+      const view = page.viewportSize();
+      assert.ok(box.width >= view.width - 1 && box.height >= view.height - 1, JSON.stringify(box));
+      await page.screenshot({ path: `${process.env.SHOTS ?? server.dir}/lightbox-${view.width}.png` });
+      await page.locator('.photo-lightbox').click();
+      assert.equal(await page.locator('.photo-lightbox').count(), 0);
+      await page.locator('.msn-photo-btn').last().click();
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.photo-lightbox', { state: 'detached' });
+    }
+  });
+
   await step('admin: senza chiave nessun accesso; nasconde un messaggio dal proiettore entro 1 s', async () => {
     admin = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
     watch(admin, 'admin');

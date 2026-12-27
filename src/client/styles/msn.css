@@ -360,3 +360,51 @@
   background: #f7faff;
   font-family: Tahoma, sans-serif;
 }
+
+/* ------------------------------------------------------- foto a tutto schermo */
+
+.msn-photo-btn {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: zoom-in;
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.94);
+  cursor: zoom-out;
+}
+
+.photo-lightbox img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo-lightbox .lightbox-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(0.8em, env(safe-area-inset-bottom));
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 0.3em #000, 0 0 0.3em #000;
+}
+
+.photo-lightbox .lightbox-close {
+  position: absolute;
+  top: max(0.8em, env(safe-area-inset-top));
+  right: max(0.8em, env(safe-area-inset-right));
+  /* Grande abbastanza da toccare col dito. */
+  font-size: 1.4em;
+}
