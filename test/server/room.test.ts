@@ -59,6 +59,20 @@ describe('accesso e autorizzazioni', () => {
     expect((await fetch(`${base()}/api/stats`)).status).toBe(401);
   });
 
+  it('chi esce viene eliminato e il suo nickname torna libero', async () => {
+    const a = await TestClient.guest('Gianni');
+    a.send({ type: 'logout' });
+    a.send({ type: 'message', clientId: cid(), text: 'dopo l’uscita' });
+    expect((await a.next('error')).code).toBe('not_joined');
+    const b = await TestClient.guest('Gianni');
+    expect(b.welcome.me!.nickname).toBe('Gianni');
+    // Uscita senza rete: il vecchio token arriva con il nuovo accesso.
+    const c = await TestClient.open(`${wsBase()}/ws?role=guest`);
+    c.send({ type: 'join', nickname: 'Gianni', previousToken: b.welcome.me!.token, lastId: 0, clearEpoch: 0 });
+    expect((await c.next('welcome')).me!.nickname).toBe('Gianni');
+    [a, b, c].forEach((x) => x.close());
+  });
+
   it('ogni azione admin inviata da un ospite o dal proiettore è rifiutata', async () => {
     const g = await TestClient.guest('Furbo');
     const s = await TestClient.screen();

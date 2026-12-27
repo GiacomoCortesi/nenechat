@@ -75,6 +75,22 @@ try {
     await screen.waitForSelector('.msn-text:has-text("Link vecchio ok")', { timeout: 3000 });
   });
 
+  await step('chi esce e rientra con lo stesso nome non riceve il « (2)»', async () => {
+    const phone = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
+    watch(phone, 'uscita');
+    await phone.goto(joinUrl);
+    for (const text of ['Prima volta', 'Seconda volta']) {
+      await phone.fill('#nick', 'Sara');
+      await phone.click('.login-submit');
+      await phone.fill('.compose-input', text);
+      await phone.click('.send-btn');
+      await screen.waitForSelector(`.msn-text:has-text("${text}")`, { timeout: 5000 });
+      await phone.click('.xp-titlebar .xp-ctl.close');
+      await phone.click('.xp-dialog .xp-button.danger');
+    }
+    assert.ok(!(await screen.locator('.msn-history').textContent()).includes('Sara (2)'));
+  });
+
   await step('l’invito non parla di codici', async () => {
     const admin = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
     watch(admin, 'admin');

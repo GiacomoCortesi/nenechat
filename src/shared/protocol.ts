@@ -79,6 +79,8 @@ export interface JoinMsg {
   nickname?: string;
   /** Solo ospiti: token di sessione salvato localmente. */
   token?: string;
+  /** Solo ospiti: token della sessione da cui si è usciti, da eliminare. */
+  previousToken?: string;
   /** Ultimo id messaggio ricevuto (0 = nessuno). */
   lastId: number;
   /** Ultima "epoca" di svuotamento vista. */
@@ -123,7 +125,12 @@ export interface EndPartyMsg {
   type: 'end_party';
 }
 
-export type ClientToServer = JoinMsg | SendMsg | NudgeMsg;
+/** L'ospite esce: il suo utente viene eliminato e il nickname torna libero. */
+export interface LogoutMsg {
+  type: 'logout';
+}
+
+export type ClientToServer = JoinMsg | SendMsg | NudgeMsg | LogoutMsg;
 export type AdminToServer =
   | HideMsg
   | BanMsg

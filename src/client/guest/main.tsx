@@ -30,6 +30,7 @@ import './guest.css';
 
 const K = {
   token: 'nc_token',
+  left: 'nc_left',
   nick: 'nc_nick',
   style: 'nc_style',
   outbox: 'nc_outbox',
@@ -103,6 +104,9 @@ function App() {
       {phase === 'chat' && (
         <Chat
           onLogout={() => {
+            // Serve se l'uscita non raggiunge il server (rete assente).
+            const token = load<string>(K.token);
+            if (token) save(K.left, token);
             remove(K.token);
             remove(K.outbox);
             setPhase('login');
@@ -311,6 +315,7 @@ function Chat({ onLogout, onFatal, setDialog }: ChatProps) {
         if (msg.me) {
           save(K.token, msg.me.token);
           save(K.nick, msg.me.nickname);
+          remove(K.left);
           setMe({ id: msg.me.id, nickname: msg.me.nickname });
         }
         store.applyWelcome(msg);
@@ -374,6 +379,7 @@ function Chat({ onLogout, onFatal, setDialog }: ChatProps) {
         sock.send({
           type: 'join',
           token: load<string>(K.token) ?? undefined,
+          previousToken: load<string>(K.left) ?? undefined,
           nickname: load<string>(K.nick) ?? undefined,
           lastId: store.lastId,
           clearEpoch: store.clearEpoch,
@@ -522,7 +528,11 @@ function Chat({ onLogout, onFatal, setDialog }: ChatProps) {
         { label: 'Esci', value: 'yes', danger: true },
         { label: 'Annulla', value: 'no', default: true },
       ],
-      then: (v) => v === 'yes' && onLogout(),
+      then: (v) => {
+        if (v !== 'yes') return;
+        sockRef.current?.send({ type: 'logout' });
+        onLogout();
+      },
     });
 
   // ------------------------------------------------------------ render

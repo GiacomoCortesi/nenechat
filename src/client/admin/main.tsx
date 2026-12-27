@@ -200,7 +200,8 @@ function Panel() {
                         </button>
                       )}
                       {m.userId &&
-                        (u?.banned ? (
+                        u &&
+                        (u.banned ? (
                           <span class="admin-note">Utente bannato</span>
                         ) : (
                           <button type="button" class="xp-button danger" onClick={() => banUser(m.userId, m.nickname)}>

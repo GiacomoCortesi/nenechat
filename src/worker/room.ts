@@ -284,6 +284,9 @@ export class Room extends DurableObject<Env> {
           return this.onText(ws, att, msg);
         case 'nudge':
           return this.onNudge(ws, att, msg);
+        case 'logout':
+          if (att.role === 'guest' && att.userId) this.removeUser(att.userId);
+          return;
       }
       if (att.role !== 'admin') {
         this.send(ws, err('unauthorized'));
@@ -328,7 +331,7 @@ export class Room extends DurableObject<Env> {
 
   // ------------------------------------------------------------------ join
 
-  private async onJoin(ws: WebSocket, att: Attachment, msg: { nickname?: unknown; token?: unknown; lastId?: unknown; clearEpoch?: unknown }): Promise<void> {
+  private async onJoin(ws: WebSocket, att: Attachment, msg: { nickname?: unknown; token?: unknown; previousToken?: unknown; lastId?: unknown; clearEpoch?: unknown }): Promise<void> {
     let me: { id: string; nickname: string; token: string } | null = null;
 
     if (att.role === 'guest') {
@@ -353,6 +356,12 @@ export class Room extends DurableObject<Env> {
               : 'Scegli un nickname.'),
           );
           return;
+        }
+        // Uscita avvenuta senza rete: si libera ora il vecchio nickname.
+        if (typeof msg.previousToken === 'string' && msg.previousToken.length <= 128) {
+          const hash = await sha256Hex(msg.previousToken);
+          const old = this.sql.exec<UserRow>('SELECT * FROM users WHERE token_hash = ?', hash).toArray()[0];
+          if (old) this.removeUser(old.id);
         }
         const taken = new Set(
           this.sql.exec<{ nickname: string }>('SELECT nickname FROM users').toArray().map((r) => r.nickname),
@@ -698,6 +707,24 @@ export class Room extends DurableObject<Env> {
       if (row.photo_id) this.sql.exec('DELETE FROM photos WHERE id = ?', row.photo_id);
     }
     if (hidden.length) this.broadcast({ type: 'message_hidden', ids: hidden });
+  }
+
+  /**
+   * Elimina chi esce volontariamente; i suoi messaggi restano in chat.
+   * Chi è bannato resta, altrimenti l'uscita annullerebbe il ban.
+   */
+  private removeUser(userId: string): void {
+    const user = this.getUser(userId);
+    if (!user || user.banned) return;
+    this.sql.exec('DELETE FROM users WHERE id = ?', userId);
+    this.lastMsgAt.delete(userId);
+    this.msgCounts?.delete(userId);
+    for (const ws of this.ctx.getWebSockets('guest')) {
+      const a = ws.deserializeAttachment() as Attachment | null;
+      if (a?.userId === userId) ws.serializeAttachment({ role: 'guest', userId: null } satisfies Attachment);
+    }
+    this.broadcastCount();
+    this.broadcastUsers();
   }
 
   private setBanned(userId: string, banned: boolean): void {
