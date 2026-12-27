@@ -287,14 +287,15 @@ interface Toast {
 function Desktop({ portrait }: { portrait: boolean }) {
   const [, rerender] = useReducer((x: number) => x + 1, 0);
   const store = useMemo(() => new ChatStore(LIMITS.screenDomMax), []);
+  // Solo le foto, a parte: l'ultima resta esposta anche quando il suo
+  // messaggio è ormai uscito dalla finestra della conversazione.
+  const photos = useMemo(() => new ChatStore(20), []);
   const [viewerId, setViewerId] = useState<number | null>(null);
   const [status, setStatus] = useState<SocketStatus>('connecting');
   const [settings, setSettings] = useState<RoomSettings | null>(null);
   const [online, setOnline] = useState(0);
   const [info, setInfo] = useState<ScreenInfo | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
-  const [photoQueue, setPhotoQueue] = useState<ChatMessage[]>([]);
-  const [current, setCurrent] = useState<ChatMessage | null>(null);
   const msnRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -335,42 +336,31 @@ function Desktop({ portrait }: { portrait: boolean }) {
     switch (msg.type) {
       case 'welcome':
         store.applyWelcome(msg);
+        photos.applyWelcome({ ...msg, messages: msg.messages.filter((m) => m.photo) });
         setSettings(msg.settings);
         setVolume(msg.settings.volume);
         setOnline(msg.online);
-        // Alla riconnessione non si ripropongono vecchie foto.
-        if (msg.reset) {
-          setPhotoQueue([]);
-          setCurrent(null);
-        }
         welcomed.current = true;
         rerender(0);
         return;
       case 'message': {
         const isNew = store.add(msg.message);
+        if (msg.message.photo) photos.add(msg.message);
         if (isNew) {
-          if (msg.message.kind === 'photo' && msg.message.photo) {
-            setPhotoQueue((q) => [...q, msg.message].slice(-10));
-            play('photo', 800);
-          } else if (msg.message.kind === 'text') {
-            play('message', 900);
-          }
+          if (msg.message.kind === 'photo') play('photo', 800);
+          else if (msg.message.kind === 'text') play('message', 900);
         }
         rerender(0);
         return;
       }
-      case 'message_hidden': {
+      case 'message_hidden':
         store.remove(msg.ids);
-        const ids = new Set(msg.ids);
-        setPhotoQueue((q) => q.filter((m) => !ids.has(m.id)));
-        setCurrent((c) => (c && ids.has(c.id) ? null : c));
+        photos.remove(msg.ids);
         rerender(0);
         return;
-      }
       case 'history_cleared':
         store.clear(msg.clearEpoch);
-        setPhotoQueue([]);
-        setCurrent(null);
+        photos.clear(msg.clearEpoch);
         rerender(0);
         return;
       case 'nudge':
@@ -408,19 +398,6 @@ function Desktop({ portrait }: { portrait: boolean }) {
     return () => sock.stop();
   }, []);
 
-  // Coda foto: una alla volta, per LIMITS.photoViewerMs.
-  useEffect(() => {
-    if (current || photoQueue.length === 0) return;
-    const [next, ...rest] = photoQueue;
-    setPhotoQueue(rest);
-    setCurrent(next);
-  }, [current, photoQueue]);
-  useEffect(() => {
-    if (!current) return;
-    const t = window.setTimeout(() => setCurrent(null), LIMITS.photoViewerMs);
-    return () => clearTimeout(t);
-  }, [current]);
-
   // Sempre sull'ultimo messaggio.
   const scrollDown = () => {
     const el = historyRef.current;
@@ -434,16 +411,10 @@ function Desktop({ portrait }: { portrait: boolean }) {
 
   const partyName = settings?.partyName ?? 'Nene Chat';
   const messages = store.messages;
+  const lastPhoto = photos.messages[photos.messages.length - 1];
 
   return (
     <div class="desktop">
-      <div class="desktop-icons">
-        <DesktopIcon name="computer" label="Risorse del PC" />
-        <DesktopIcon name="folder" label="Foto della festa" />
-        <DesktopIcon name="app" label={partyName} />
-        <DesktopIcon name="bin" label="Cestino" />
-      </div>
-
       <div class="win-msn" ref={msnRef}>
         <XpWindow title={`${partyName} - Conversazione`} iconName="app" class="msn-window">
           <div class="msn msn-screen">
@@ -480,17 +451,6 @@ function Desktop({ portrait }: { portrait: boolean }) {
                   <MessageView key={m.id} m={m} prev={messages[i - 1]} onPhotoLoad={scrollDown} onOpenPhoto={setViewerId} />
                 ))}
               </div>
-              <div class="msn-compose screen-compose">
-                <div class="msn-compose-tools">
-                  <img src="/theme/emoticons/smile.svg" alt="" />
-                  <img src={icon('font')} alt="" />
-                  <img src={icon('nudge')} alt="" />
-                </div>
-                <div class="screen-compose-text">
-                  Vuoi scrivere anche tu? Inquadra il codice QR con il telefono!
-                  <span class="fake-send">Invia</span>
-                </div>
-              </div>
             </div>
             <div class="msn-status">
               {messages.length
@@ -504,15 +464,17 @@ function Desktop({ portrait }: { portrait: boolean }) {
       <div class="win-qr">
         <XpWindow title="Inquadra e scrivi!" iconName="photo" class="qr-window" controls={['min', 'close']}>
           <div class="qr-body">
-            <h2 class="qr-title">Inquadra e scrivi!</h2>
             <div class="qr-frame">
               {info ? <QrCode text={info.joinUrl} class="qr-svg" /> : <div class="qr-svg qr-placeholder" />}
             </div>
-            {info && (
-              <div class="qr-text">
-                <HostLabel host={info.host} />
-              </div>
-            )}
+            <div class="qr-side">
+              <h2 class="qr-title">Inquadra e scrivi!</h2>
+              {info && (
+                <div class="qr-text">
+                  <HostLabel host={info.host} />
+                </div>
+              )}
+            </div>
           </div>
           <div class="xp-statusbar qr-status">
             <span>Nessuna app, nessuna registrazione</span>
@@ -521,32 +483,40 @@ function Desktop({ portrait }: { portrait: boolean }) {
         </XpWindow>
       </div>
 
-      {current?.photo && (
-        <div class="win-photo" key={current.id}>
-          <XpWindow
-            title={`Foto di ${current.nickname} - Visualizzatore foto`}
-            iconName="viewer"
-            class="photo-window"
-          >
-            <div class="viewer-body">
+      <div class="win-photo">
+        <XpWindow
+          title={lastPhoto ? `Foto di ${lastPhoto.nickname} - Visualizzatore foto` : 'Visualizzatore foto'}
+          iconName="viewer"
+          class="photo-window"
+        >
+          <div class="viewer-body">
+            {lastPhoto?.photo ? (
               <img
-                src={`/api/photo/${current.photo.id}`}
-                alt={`Foto di ${current.nickname}`}
-                onError={() => setCurrent(null)}
+                key={lastPhoto.id}
+                src={`/api/photo/${lastPhoto.photo.id}`}
+                alt={`Foto di ${lastPhoto.nickname}`}
+                onClick={() => setViewerId(lastPhoto.id)}
               />
-            </div>
-            <div class="viewer-bar">
-              <span class="vb-btn">◄</span>
-              <span class="vb-btn">►</span>
-              <span class="vb-sep" />
-              <span class="vb-label">
-                Inviata da <b>{current.nickname}</b>
-              </span>
-              {photoQueue.length > 0 && <span class="vb-queue">+{photoQueue.length} in arrivo</span>}
-            </div>
-          </XpWindow>
-        </div>
-      )}
+            ) : (
+              <p class="viewer-empty">La prima foto della festa comparirà qui.</p>
+            )}
+          </div>
+          <div class="viewer-bar">
+            <span class="vb-btn">◄</span>
+            <span class="vb-btn">►</span>
+            <span class="vb-sep" />
+            <span class="vb-label">
+              {lastPhoto ? (
+                <>
+                  Inviata da <b>{lastPhoto.nickname}</b>
+                </>
+              ) : (
+                'Manda una foto dal telefono'
+              )}
+            </span>
+          </div>
+        </XpWindow>
+      </div>
 
       {toast && (
         <div class="toast" key={toast.key} role="status">
@@ -564,9 +534,9 @@ function Desktop({ portrait }: { portrait: boolean }) {
         </div>
       )}
 
-      <Taskbar status={status} partyName={partyName} photoOpen={!!current} volume={settings?.volume ?? 60} />
+      <Taskbar status={status} partyName={partyName} photoOpen={!!lastPhoto} volume={settings?.volume ?? 60} />
       {viewerId !== null && (
-        <PhotoLightbox m={store.messages.find((m) => m.id === viewerId)} onClose={() => setViewerId(null)} />
+        <PhotoLightbox m={[...store.messages, ...photos.messages].find((m) => m.id === viewerId)} onClose={() => setViewerId(null)} />
       )}
     </div>
   );
@@ -592,15 +562,6 @@ function formatJoined(names: string[]) {
     <>
       <b>{last.join(', ')}</b> e altri {names.length - 2} hanno appena effettuato l'accesso.
     </>
-  );
-}
-
-function DesktopIcon({ name, label }: { name: string; label: string }) {
-  return (
-    <div class="desktop-icon">
-      <img src={icon(name)} alt="" />
-      <span>{label}</span>
-    </div>
   );
 }
 

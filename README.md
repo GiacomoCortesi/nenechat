@@ -6,8 +6,9 @@ scelgono un nickname e scrivono dal browser del telefono: niente app,
 registrazione o password. Dal QR al primo messaggio servono pochi secondi.
 
 - **Ospiti** (`/`): messaggi, emoticon, caratteri colorati, trilli e foto.
-- **Proiettore** (`/screen`): desktop a tutto schermo con chat, QR sempre
-  visibile, visualizzatore foto e notifiche di ingresso. Funziona in
+- **Proiettore** (`/screen`): desktop a tutto schermo con la chat (sola
+  lettura) a metà schermo, l'ultima foto nell'altra metà, il QR sempre
+  visibile e le notifiche di ingresso. Funziona in
   orizzontale e in verticale.
 - **Organizzatore** (`/admin`): dal telefono puoi nascondere messaggi, bannare,
   mettere in pausa, regolare il volume, stampare l'invito e terminare la festa.

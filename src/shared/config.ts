@@ -29,8 +29,6 @@ export const LIMITS = {
   guestDomMax: 150,
   /** Cancellazione automatica dopo l'ultimo messaggio. */
   retentionMs: 48 * 60 * 60 * 1000,
-  /** Durata di una foto nel visualizzatore del proiettore. */
-  photoViewerMs: 7_000,
   /** Lunghezza massima del nome della festa. */
   partyNameMaxLength: 40,
 } as const;

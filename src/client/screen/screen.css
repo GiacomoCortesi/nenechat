@@ -253,32 +253,6 @@ body.no-cursor * {
   --gap: 2rem;
 }
 
-.desktop-icons {
-  position: absolute;
-  left: 1.2rem;
-  top: 1.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2.4rem;
-  width: 9rem;
-}
-
-.desktop-icon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  color: #fff;
-  font-size: 1.4rem;
-  text-align: center;
-  text-shadow: 0.1rem 0.1rem 0.15rem #000, 0 0 0.3rem rgba(0, 0, 0, 0.6);
-}
-
-.desktop-icon img {
-  width: 5.2rem;
-  height: 5.2rem;
-}
-
 .win-msn,
 .win-qr,
 .win-photo {
@@ -292,57 +266,51 @@ body.no-cursor * {
   flex: 1;
 }
 
-/* Orizzontale: conversazione a sinistra, QR a destra. */
+/* Orizzontale: conversazione a sinistra, ultima foto a destra, QR sotto la foto. */
+.desktop {
+  --qr-h: 40rem;
+}
+
 .landscape .win-msn {
-  left: 11.5rem;
+  left: var(--gap);
   top: var(--gap);
-  right: calc(56rem + 2 * var(--gap));
+  width: calc(50% - 1.5 * var(--gap));
   bottom: calc(var(--taskbar) + var(--gap));
 }
 
+.landscape .win-photo,
 .landscape .win-qr {
   right: var(--gap);
-  top: var(--gap);
-  width: 56rem;
+  width: calc(50% - 1.5 * var(--gap));
 }
 
 .landscape .win-photo {
-  top: 6rem;
-  bottom: calc(var(--taskbar) + 8rem);
-  left: 30rem;
-  right: calc(56rem + 3 * var(--gap));
+  top: var(--gap);
+  bottom: calc(var(--taskbar) + 2 * var(--gap) + var(--qr-h));
 }
 
-/* Verticale: conversazione in alto, QR in basso a sinistra. */
-.portrait .desktop-icons {
-  left: auto;
-  right: 1.6rem;
-  top: auto;
-  bottom: calc(var(--taskbar) + 20rem);
-  flex-direction: row;
-  width: auto;
-  gap: 1.6rem;
+.landscape .win-qr,
+.portrait .win-qr {
+  bottom: calc(var(--taskbar) + var(--gap));
+  height: var(--qr-h);
+}
+
+/* Verticale: conversazione in alto, foto sotto, QR in fondo. */
+.portrait .win-msn,
+.portrait .win-photo,
+.portrait .win-qr {
+  left: var(--gap);
+  right: var(--gap);
 }
 
 .portrait .win-msn {
-  left: var(--gap);
-  right: var(--gap);
   top: var(--gap);
-  bottom: calc(var(--taskbar) + 2 * var(--gap) + 64rem);
-}
-
-.portrait .win-qr {
-  left: var(--gap);
-  bottom: calc(var(--taskbar) + var(--gap));
-  width: 58rem;
-  height: 64rem;
+  height: 80rem;
 }
 
 .portrait .win-photo {
-  left: 5rem;
-  right: 5rem;
-  top: 12rem;
-  bottom: calc(var(--taskbar) + 2 * var(--gap) + 72rem);
+  top: calc(80rem + 2 * var(--gap));
+  bottom: calc(var(--taskbar) + 2 * var(--gap) + var(--qr-h));
 }
 
 /* ------------------------------------------------- finestra conversazione */
@@ -425,37 +393,6 @@ body.no-cursor * {
   text-align: center;
 }
 
-.screen-compose {
-  font-size: 1.6rem;
-}
-
-.screen-compose .msn-compose-tools img {
-  width: 2.4rem;
-  height: 2.4rem;
-  margin: 0.2rem 0.4rem;
-}
-
-.screen-compose-text {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1rem 1rem 1.2rem;
-  color: #6a7a9a;
-  font-size: 2rem;
-  font-style: italic;
-}
-
-.fake-send {
-  margin-left: auto;
-  padding: 0.6rem 2rem;
-  font-style: normal;
-  color: #a1a192;
-  border: 0.1rem solid #c9c7ba;
-  border-radius: 0.3rem;
-  background: #f5f4ea;
-  font-size: 1.7rem;
-}
-
 .msn-screen .msn-status {
   font-size: 1.4rem;
   padding: 0.2rem 1.2rem 0.5rem;
@@ -475,17 +412,26 @@ body.no-cursor * {
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 1.6rem 2rem 1.4rem;
+  gap: 2.4rem;
+  padding: 0.6rem 2rem;
   background: linear-gradient(180deg, #fff 0%, #eef4fe 60%, #d7e5fb 100%);
 }
 
+.qr-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
 .qr-title {
-  margin: 0 0 1.2rem;
+  margin: 0;
   font-family: 'Trebuchet MS', Tahoma, sans-serif;
   font-size: 4.6rem;
-  line-height: 1;
+  line-height: 1.05;
   color: #0b3a8c;
   text-shadow: 0.15rem 0.15rem 0 #fff;
 }
@@ -499,8 +445,8 @@ body.no-cursor * {
 
 .qr-svg {
   display: block;
-  width: 42rem;
-  height: 42rem;
+  width: 28rem;
+  height: 28rem;
   image-rendering: pixelated;
 }
 
@@ -510,8 +456,7 @@ body.no-cursor * {
 
 .qr-text {
   container-type: inline-size;
-  align-self: stretch;
-  margin-top: 1.2rem;
+  margin-top: 2rem;
   text-align: center;
   color: #000;
 }
@@ -535,29 +480,24 @@ body.no-cursor * {
   margin-left: auto;
 }
 
-.portrait .qr-body {
-  padding: 1.2rem 1.6rem 1rem;
-}
-
-.portrait .qr-title {
-  font-size: 4rem;
-  margin-bottom: 1rem;
-}
-
-.portrait .qr-svg {
-  width: 38rem;
-  height: 38rem;
-}
-
-.portrait .qr-host {
-  font-size: min(2.5rem, calc(100cqw / (var(--chars, 20) * 0.64)));
-}
-
 /* ------------------------------------------------------------- foto */
 
-.win-photo {
+.viewer-body img {
   animation: pop-in 0.18s ease-out;
-  z-index: 5;
+  cursor: zoom-in;
+}
+
+.viewer-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 3rem;
+  text-align: center;
+  font-size: 2.9rem;
+  color: #6a7a9a;
 }
 
 @keyframes pop-in {
@@ -617,11 +557,6 @@ body.no-cursor * {
   width: 0.1rem;
   height: 3rem;
   background: #a7a6aa;
-}
-
-.vb-queue {
-  margin-left: auto;
-  color: #555;
 }
 
 /* ------------------------------------------------------- notifiche */
