@@ -35,13 +35,11 @@ try {
   watch(screen, 'proiettore');
   let joinUrl;
 
-  await step('il QR punta all’indirizzo senza codice e non mostra nessun codice', async () => {
+  await step('il proiettore si apre e l’indirizzo per gli ospiti è senza codice', async () => {
     await screen.goto(`${server.base}/screen#k=${KEYS.SCREEN_KEY}`);
     await screen.click('.boot-user');
-    await screen.waitForSelector('.qr-svg[aria-label]');
-    joinUrl = (await screen.getAttribute('.qr-svg', 'aria-label')).replace('Codice QR: ', '');
-    assert.equal(joinUrl, `${server.base}/`);
-    assert.equal(await screen.locator('.qr-code').count(), 0, 'nessuna riga «codice» sul proiettore');
+    await screen.waitForSelector('.msn-history');
+    joinUrl = `${server.base}/`;
   });
 
   await step('l’ospite entra con il solo nickname, scrive e manda una foto', async () => {

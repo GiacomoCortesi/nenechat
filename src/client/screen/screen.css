@@ -254,63 +254,46 @@ body.no-cursor * {
 }
 
 .win-msn,
-.win-qr,
 .win-photo {
   position: absolute;
   display: flex;
 }
 
 .win-msn > .xp-window,
-.win-qr > .xp-window,
 .win-photo > .xp-window {
   flex: 1;
 }
 
-/* Orizzontale: conversazione a sinistra, ultima foto a destra, QR sotto la foto. */
-.desktop {
-  --qr-h: 40rem;
+/* Orizzontale: conversazione a sinistra, ultima foto a destra. */
+.landscape .win-msn,
+.landscape .win-photo {
+  top: var(--gap);
+  bottom: calc(var(--taskbar) + var(--gap));
+  width: calc(50% - 1.5 * var(--gap));
 }
 
 .landscape .win-msn {
   left: var(--gap);
-  top: var(--gap);
-  width: calc(50% - 1.5 * var(--gap));
-  bottom: calc(var(--taskbar) + var(--gap));
-}
-
-.landscape .win-photo,
-.landscape .win-qr {
-  right: var(--gap);
-  width: calc(50% - 1.5 * var(--gap));
 }
 
 .landscape .win-photo {
-  top: var(--gap);
-  bottom: calc(var(--taskbar) + 2 * var(--gap) + var(--qr-h));
+  right: var(--gap);
 }
 
-.landscape .win-qr,
-.portrait .win-qr {
-  bottom: calc(var(--taskbar) + var(--gap));
-  height: var(--qr-h);
-}
-
-/* Verticale: conversazione in alto, foto sotto, QR in fondo. */
+/* Verticale: conversazione in alto, foto in basso. */
 .portrait .win-msn,
-.portrait .win-photo,
-.portrait .win-qr {
+.portrait .win-photo {
   left: var(--gap);
   right: var(--gap);
+  height: calc(50% - var(--taskbar) / 2 - 1.5 * var(--gap));
 }
 
 .portrait .win-msn {
   top: var(--gap);
-  height: 80rem;
 }
 
 .portrait .win-photo {
-  top: calc(80rem + 2 * var(--gap));
-  bottom: calc(var(--taskbar) + 2 * var(--gap) + var(--qr-h));
+  bottom: calc(var(--taskbar) + var(--gap));
 }
 
 /* ------------------------------------------------- finestra conversazione */
@@ -400,84 +383,6 @@ body.no-cursor * {
 
 .portrait .msn-screen .msn-menubar {
   display: none;
-}
-
-/* ------------------------------------------------------------- QR */
-
-.qr-window {
-  font-size: 1.6rem;
-}
-
-.qr-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  gap: 2.4rem;
-  padding: 0.6rem 2rem;
-  background: linear-gradient(180deg, #fff 0%, #eef4fe 60%, #d7e5fb 100%);
-}
-
-.qr-side {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  text-align: center;
-}
-
-.qr-title {
-  margin: 0;
-  font-family: 'Trebuchet MS', Tahoma, sans-serif;
-  font-size: 4.6rem;
-  line-height: 1.05;
-  color: #0b3a8c;
-  text-shadow: 0.15rem 0.15rem 0 #fff;
-}
-
-.qr-frame {
-  padding: 1.2rem;
-  background: #fff;
-  border: 0.2rem solid #7f9db9;
-  box-shadow: 0.3rem 0.3rem 0 #c3d4ef;
-}
-
-.qr-svg {
-  display: block;
-  width: 28rem;
-  height: 28rem;
-  image-rendering: pixelated;
-}
-
-.qr-placeholder {
-  background: repeating-linear-gradient(45deg, #f2f2f2 0 1rem, #fafafa 1rem 2rem);
-}
-
-.qr-text {
-  container-type: inline-size;
-  margin-top: 2rem;
-  text-align: center;
-  color: #000;
-}
-
-.qr-host {
-  /* Il testo si rimpicciolisce per stare sempre nella finestra:
-     --chars è la lunghezza della riga più lunga. */
-  font-size: min(2.8rem, calc(100cqw / (var(--chars, 20) * 0.64)));
-  line-height: 1.2;
-  font-weight: bold;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-
-.qr-status {
-  font-size: 1.4rem;
-}
-
-.qr-status > span:last-child {
-  margin-left: auto;
 }
 
 /* ------------------------------------------------------------- foto */

@@ -49,7 +49,7 @@ console.log(`
    http://localhost:${port}/screen#k=${vars.SCREEN_KEY}
  Admin (dal tuo telefono, stesso Wi-Fi):
    ${base}/admin#k=${vars.ADMIN_KEY}
- Ospiti: il QR sul proiettore punta a
+ Ospiti: stampa il QR dal pannello admin, oppure aprono
    ${base}/
 -----------------------------------------------------
  Se i telefoni non si collegano: consenti Node.js nel

@@ -1,14 +1,14 @@
 # Nene Chat
 
 La chat della festa in stile anni 2000. Il proiettore mostra un desktop
-d'epoca con una conversazione stile Messenger. Gli ospiti inquadrano un QR,
+d'epoca con una conversazione stile Messenger. Gli ospiti inquadrano il QR dell'invito,
 scelgono un nickname e scrivono dal browser del telefono: niente app,
 registrazione o password. Dal QR al primo messaggio servono pochi secondi.
 
 - **Ospiti** (`/`): messaggi, emoticon, caratteri colorati, trilli e foto.
 - **Proiettore** (`/screen`): desktop a tutto schermo con la chat (sola
-  lettura) a metà schermo, l'ultima foto nell'altra metà, il QR sempre
-  visibile e le notifiche di ingresso. Funziona in
+  lettura) a metà schermo, l'ultima foto nell'altra metà e le notifiche di
+  ingresso. Il QR non è sul proiettore: si stampa dal pannello organizzatore. Funziona in
   orizzontale e in verticale.
 - **Organizzatore** (`/admin`): dal telefono puoi nascondere messaggi, bannare,
   mettere in pausa, regolare il volume, stampare l'invito e terminare la festa.
@@ -114,7 +114,7 @@ Lo script genera la chiave del proiettore e quella dell'organizzatore. Le salva 
 scrive i link pronti nel file `chiavi-festa.txt`, che resta solo sul tuo
 computer ed è escluso da git.
 
-Fatto. Apri il link del proiettore e il QR è già pronto.
+Fatto. Apri il link del proiettore e stampa l'invito con il QR (vedi sotto).
 
 > **Aggiornare** dopo una modifica: `npm run deploy`. Le chiavi restano quelle.
 > **Nuove chiavi**: rilancia `npm run chiavi -- <indirizzo>`. I vecchi link
@@ -222,10 +222,10 @@ Lo script compila, avvia il server su tutte le interfacce di rete e stampa:
 ```
 Proiettore (apri su QUESTO PC):  http://localhost:8787/screen#k=...
 Admin (dal tuo telefono):        http://192.168.1.23:8787/admin#k=...
-Ospiti: il QR punta a            http://192.168.1.23:8787/
+Ospiti: aprono                   http://192.168.1.23:8787/
 ```
 
-- Il QR sul proiettore usa già l'indirizzo di rete locale.
+- Il QR dell'invito (pannello organizzatore) usa già l'indirizzo di rete locale.
 - Al primo avvio Windows chiede se consentire Node.js in rete: scegli **Reti
   private** e **Consenti**.
 - Se l'indirizzo IP è sbagliato (PC con più schede di rete):
@@ -244,7 +244,7 @@ vibrazione.
 **Qualche giorno prima**
 
 - [ ] `npm run deploy` e `npm run chiavi -- <indirizzo>` fatti; `chiavi-festa.txt` al sicuro.
-- [ ] Prova con **un iPhone e un Android**: inquadra il QR dal proiettore,
+- [ ] Prova con **un iPhone e un Android**: inquadra il QR dell'invito,
       scrivi, manda un trillo e una foto. Prova anche da Wi-Fi **e** da rete mobile.
 - [ ] Apri il pannello organizzatore sul tuo telefono e aggiungilo ai preferiti.
 - [ ] Imposta il nome della festa; stampa l'invito (o scarica il PNG).
@@ -260,9 +260,10 @@ vibrazione.
 - [ ] Apri il link del proiettore in Chrome/Edge, clicca la schermata di
       avvio, verifica schermo intero e dimensione del testo (tasti + e −).
 - [ ] Proiezione verticale? Ruota lo schermo da Windows prima di aprire la pagina.
-- [ ] Dal telefono inquadra il QR **dal proiettore** (distanza e luce reali)
-      e manda un messaggio di prova; poi **Svuota schermo** dal pannello.
-- [ ] Inviti stampati vicino all'ingresso o sui tavoli.
+- [ ] Dal telefono inquadra il QR **dell'invito stampato** (con la luce della
+      sala) e manda un messaggio di prova; poi **Svuota schermo** dal pannello.
+- [ ] Inviti stampati vicino all'ingresso e sui tavoli: senza, gli ospiti non
+      hanno il QR.
 
 **Durante**
 
@@ -270,7 +271,7 @@ vibrazione.
 - [ ] Persona molesta: **Banna**, che nasconde anche tutti i suoi messaggi.
 - [ ] Troppo caos: **Pausa**, oppure disattiva foto o trilli.
 - [ ] Internet cade a lungo? Passa al piano B: `npm run locale`, apri il nuovo
-      link del proiettore; gli ospiti inquadrano il nuovo QR.
+      link del proiettore; stampa o mostra dal pannello il nuovo QR.
 
 **Alla fine**
 
@@ -375,8 +376,8 @@ test/          unità, server, end-to-end, carico
 ## Problemi frequenti
 
 **Il telefono non apre il QR.** Alcune app di scansione aprono un browser
-interno: va bene comunque. Se il QR è lontano o poco illuminato, ingrandisci
-con il tasto **+** sul proiettore.
+interno: va bene comunque. Se non funziona, si può
+digitare a mano l'indirizzo scritto sull'invito.
 
 **Il proiettore chiede la chiave.** Il cookie è scaduto (48 ore) o hai
 cambiato browser: riapri il link completo da `chiavi-festa.txt`.

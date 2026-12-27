@@ -6,43 +6,11 @@ import { play, setVolume, unlockAudio } from '../lib/audio';
 import { KeyForm, useAuth } from '../lib/auth';
 import { ChatStore } from '../lib/chat-store';
 import { restartAnimation } from '../lib/dom';
-import { QrCode } from '../lib/qr';
 import { RoomSocket, type SocketStatus } from '../lib/socket';
 import { icon, MessageView, PhotoLightbox, XpWindow } from '../lib/ui';
 import '../styles/xp.css';
 import '../styles/msn.css';
 import './screen.css';
-
-// ---------------------------------------------------------------- indirizzo
-
-/** Divide un indirizzo lungo in due righe, andando a capo dopo un punto
- *  (mai a metà parola) e scegliendo il taglio più bilanciato. */
-export function hostLines(host: string): string[] {
-  if (host.length <= 24) return [host];
-  let best: string[] = [host];
-  let bestLen = host.length;
-  for (let i = host.indexOf('.'); i !== -1; i = host.indexOf('.', i + 1)) {
-    const lines = [host.slice(0, i + 1), host.slice(i + 1)];
-    const len = Math.max(lines[0].length, lines[1].length);
-    if (lines[1] && len < bestLen) {
-      best = lines;
-      bestLen = len;
-    }
-  }
-  return best;
-}
-
-function HostLabel({ host }: { host: string }) {
-  const lines = hostLines(host);
-  const longest = Math.max(...lines.map((l) => l.length));
-  return (
-    <div class="qr-host" style={{ '--chars': String(longest) }}>
-      {lines.map((l) => (
-        <div key={l}>{l}</div>
-      ))}
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------- layout
 
@@ -274,11 +242,6 @@ function BootScreen({ onStart, title }: { onStart?: () => void; title?: string }
 
 // ------------------------------------------------------------ desktop
 
-interface ScreenInfo {
-  joinUrl: string;
-  host: string;
-}
-
 interface Toast {
   key: number;
   names: string[];
@@ -294,33 +257,11 @@ function Desktop({ portrait }: { portrait: boolean }) {
   const [status, setStatus] = useState<SocketStatus>('connecting');
   const [settings, setSettings] = useState<RoomSettings | null>(null);
   const [online, setOnline] = useState(0);
-  const [info, setInfo] = useState<ScreenInfo | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const msnRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const welcomed = useRef(false);
-
-  // Dati per il QR (riprova finché non arrivano).
-  useEffect(() => {
-    let stop = false;
-    const load = async (attempt = 0) => {
-      try {
-        const res = await fetch('/api/screen-info', { credentials: 'same-origin', cache: 'no-store' });
-        if (res.ok) {
-          const d = (await res.json()) as ScreenInfo & { ok: boolean };
-          if (d.ok && !stop) return setInfo(d);
-        }
-      } catch {
-        /* rete assente */
-      }
-      if (!stop) setTimeout(() => load(attempt + 1), Math.min(15_000, 1000 * 2 ** attempt));
-    };
-    void load();
-    return () => {
-      stop = true;
-    };
-  }, []);
 
   const showJoin = (name: string) => {
     setToast((t) => {
@@ -444,7 +385,7 @@ function Desktop({ portrait }: { portrait: boolean }) {
               <div class="msn-history" ref={historyRef}>
                 {messages.length === 0 && welcomed.current && (
                   <div class="msn-sys empty-screen">
-                    <span>Nessun messaggio per ora: inquadra il codice QR e scrivi il primo! :)</span>
+                    <span>Nessun messaggio per ora: scrivi il primo dal telefono! :)</span>
                   </div>
                 )}
                 {messages.map((m, i) => (
@@ -457,28 +398,6 @@ function Desktop({ portrait }: { portrait: boolean }) {
                 ? `Ultimo messaggio ricevuto alle ${new Date(messages[messages.length - 1].createdAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}.`
                 : 'In attesa di messaggi.'}
             </div>
-          </div>
-        </XpWindow>
-      </div>
-
-      <div class="win-qr">
-        <XpWindow title="Inquadra e scrivi!" iconName="photo" class="qr-window" controls={['min', 'close']}>
-          <div class="qr-body">
-            <div class="qr-frame">
-              {info ? <QrCode text={info.joinUrl} class="qr-svg" /> : <div class="qr-svg qr-placeholder" />}
-            </div>
-            <div class="qr-side">
-              <h2 class="qr-title">Inquadra e scrivi!</h2>
-              {info && (
-                <div class="qr-text">
-                  <HostLabel host={info.host} />
-                </div>
-              )}
-            </div>
-          </div>
-          <div class="xp-statusbar qr-status">
-            <span>Nessuna app, nessuna registrazione</span>
-            <span>{online} online</span>
           </div>
         </XpWindow>
       </div>
@@ -604,10 +523,6 @@ function Taskbar({
         <div class="task-button active">
           <img src={icon('app')} alt="" />
           <span>{partyName} - Conversazione</span>
-        </div>
-        <div class="task-button">
-          <img src={icon('photo')} alt="" />
-          <span>Inquadra e scrivi!</span>
         </div>
         {photoOpen && (
           <div class="task-button">

@@ -113,7 +113,7 @@ const screenPage = await (await browser.newContext({ viewport: { width: 1920, he
 screenPage.on('pageerror', (e) => pageErrors.push(`proiettore: ${e.message}`));
 await screenPage.goto(`${server.base}/screen#k=${KEYS.SCREEN_KEY}`);
 await screenPage.click('.boot-user');
-await screenPage.waitForSelector('.qr-svg');
+await screenPage.waitForSelector('.msn-history');
 const guestPage = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
 guestPage.on('pageerror', (e) => pageErrors.push(`ospite: ${e.message}`));
 await guestPage.goto(`${server.base}/`);

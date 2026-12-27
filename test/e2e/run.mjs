@@ -36,15 +36,15 @@ const countOnScreen = async (screen, text) => (await texts(screen)).filter((t) =
 
 let screen, phone1, phone2, admin, joinUrl;
 try {
-  await step('il proiettore si avvia con la chiave nel frammento e mostra il QR', async () => {
+  await step('il proiettore si avvia con la chiave nel frammento, senza finestra QR', async () => {
     screen = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
     watch(screen, 'screen');
     await screen.goto(`${server.base}/screen#k=${KEYS.SCREEN_KEY}`);
     await screen.click('.boot-user');
-    await screen.waitForSelector('.qr-svg[aria-label]');
+    await screen.waitForSelector('.msn-history');
+    assert.equal(await screen.locator('.qr-svg').count(), 0);
     assert.equal(new URL(screen.url()).hash, '', 'la chiave deve sparire dalla barra degli indirizzi');
-    joinUrl = (await screen.getAttribute('.qr-svg', 'aria-label')).replace('Codice QR: ', '');
-    assert.equal(joinUrl, `${server.base}/`);
+    joinUrl = `${server.base}/`;
     const size = await screen.$eval('.msn-history', (el) => parseFloat(getComputedStyle(el).fontSize));
     assert.ok(size >= 28, `testo messaggi ${size}px < 28px`);
   });
